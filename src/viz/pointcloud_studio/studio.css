@@ -1,0 +1,160 @@
+:root {
+  color-scheme: light;
+  --paper: #edf0ed;
+  --worktop: #d2d8da;
+  --ink: #202630;
+  --muted: #4e5d68;
+  --border: #68777d;
+  --signal: #344fc4;
+  --studio-width: min(100%, max(42rem, (100dvh - 114px) * 16 / 9));
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--worktop);
+  accent-color: var(--signal);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1920px; margin-inline: auto; padding: 12px 18px; }
+
+.stage {
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+canvas {
+  display: block;
+  width: var(--studio-width);
+  height: auto;
+  background: var(--paper);
+}
+
+#loading { position: absolute; margin: 0 20px; text-align: center; }
+#loading[data-error] { color: #9c2033; }
+
+fieldset {
+  container-type: inline-size;
+  margin: 8px auto 0;
+  padding: 0;
+  width: var(--studio-width);
+  border: 0;
+  min-width: 0;
+}
+
+.toolbar {
+  display: grid;
+  grid-template-columns: auto minmax(180px, 1fr) auto auto auto;
+  align-items: center;
+  gap: 12px 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: var(--paper);
+}
+
+.playback, .exports {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.playback { gap: 0; flex-wrap: nowrap; }
+.playback button + button { margin-left: -1px; }
+.timeline {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+.timeline output, #speed { font-family: Consolas, monospace; }
+.timeline output { font-weight: 600; }
+.timeline input { grid-column: 1 / -1; width: 100%; margin: 3px 0 0; cursor: pointer; }
+.toolbar label { color: var(--muted); font-size: 0.875rem; }
+.toolbar > label { display: flex; align-items: center; gap: 6px; }
+.exports { justify-content: flex-end; }
+
+button, select, .exports a {
+  min-height: 36px;
+  padding: 6px 11px;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.playback button, #record {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.playback .step { width: 38px; padding: 0; }
+#play { min-width: 94px; }
+.icon { display: block; position: relative; width: 13px; height: 12px; }
+.icon::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  border-block: 5px solid transparent;
+  border-left: 8px solid currentColor;
+}
+.step-end::after, .step-start::after {
+  content: "";
+  position: absolute;
+  inset: 1px 0 1px auto;
+  width: 2px;
+  background: currentColor;
+}
+.step-start { transform: scaleX(-1); }
+#play[data-playing="true"] .icon::before {
+  inset: 1px 2px;
+  border: 0;
+  background: linear-gradient(to right, currentColor 3px, transparent 3px 6px, currentColor 6px);
+}
+#record::before {
+  content: "";
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+#record[data-recording="true"]::before { border-radius: 0; }
+
+button, select, a { cursor: pointer; }
+button:disabled, select:disabled { opacity: 0.58; cursor: default; }
+button:enabled:hover, select:enabled:hover, .exports a:hover { border-color: var(--signal); }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+.playback button:focus-visible { position: relative; z-index: 1; }
+.exports a:not([hidden]) { display: inline-flex; align-items: center; text-decoration: none; }
+.primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+#record-status { min-height: 1.25em; margin: 6px 0 0; font-size: 0.875rem; }
+
+.capture { background: var(--paper); }
+.capture main { max-width: none; padding: 0; }
+.capture .stage { min-height: 100dvh; }
+.capture canvas { width: min(100vw, 100dvh * 16 / 9); border-radius: 0; }
+.capture fieldset { display: none; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 660px) {
+  main { padding: 8px; }
+  button, select, .exports a { min-height: 44px; }
+  .playback .step { width: 40px; }
+}
+
+@container (max-width: 710px) {
+  .toolbar { grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 8px; }
+}

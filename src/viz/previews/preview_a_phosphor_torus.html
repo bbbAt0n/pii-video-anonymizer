@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Вариант A — Phosphor Torus · YOLO26n-PII</title>
+  <style>
+    :root {
+      --itm-color-canvas: #151714;
+      --itm-color-surface: #1E211C;
+      --itm-color-text: #DCD6C5;
+      --itm-color-muted: #ABA999;
+      --itm-color-accent-text: #C99A56;
+      --itm-color-border: #5E6257;
+      --itm-color-divider: #383B33;
+      --itm-color-selected: #DCD6C5;
+      --itm-color-on-selected: #151714;
+      --font-sans: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "Consolas", "SFMono-Regular", "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--itm-color-canvas);
+      color: var(--itm-color-text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+    .shell {
+      min-height: 100vh;
+      max-width: 1440px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 0 32px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--itm-color-divider);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-title {
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--itm-color-text);
+    }
+    .tag {
+      border: 1px solid var(--itm-color-border);
+      padding: 2px 8px;
+      font-size: 11px;
+      color: var(--itm-color-accent-text);
+      text-transform: uppercase;
+    }
+    .meta-strip {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      color: var(--itm-color-muted);
+    }
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 0 12px;
+      position: relative;
+      min-height: 540px;
+    }
+    .plate-wrap {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .engine-plate {
+      width: 100%;
+      max-width: 920px;
+      background: #151714;
+      border: 1px solid var(--itm-color-divider);
+    }
+    #sculpture-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .stage-caption {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--itm-color-muted);
+      letter-spacing: 0.03em;
+    }
+    .phase-label {
+      color: var(--itm-color-text);
+    }
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--itm-color-text);
+      border: 1px solid var(--itm-color-border);
+      padding: 6px 12px;
+      cursor: pointer;
+      border-radius: 0;
+    }
+    button:hover { background: var(--itm-color-surface); }
+    button[aria-pressed="true"], button.active {
+      background: var(--itm-color-selected);
+      color: var(--itm-color-on-selected);
+      border-color: var(--itm-color-selected);
+    }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--itm-color-accent-text);
+      outline-offset: 2px;
+    }
+    .instrument-bar {
+      border-top: 1px solid var(--itm-color-divider);
+      padding: 18px 0 22px;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1fr 1fr 1.6fr;
+      gap: 24px;
+      align-items: end;
+    }
+    .metric-primary .label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--itm-color-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+    .metric-primary .value {
+      font-size: 56px;
+      font-weight: 600;
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--itm-color-text);
+    }
+    .metric-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--itm-color-accent-text);
+      margin-top: 6px;
+    }
+    .metric-item .label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--itm-color-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .metric-item .value {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--itm-color-text);
+    }
+    .metric-item .sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--itm-color-muted);
+      margin-top: 4px;
+    }
+    .scrubber-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .scrubber-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--itm-color-muted);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #C99A56;
+      cursor: pointer;
+    }
+    .phosphor-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .phosphor-row[hidden] { display: none; }
+    @media (max-width: 1024px) {
+      .instrument-bar { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-title">YOLO26n-PII · Neural Weave</span>
+        <span class="tag">СИМУЛЯЦИЯ · ПРЕВЬЮ A</span>
+      </div>
+      <div class="meta-strip">
+        <span>ДАТАСЕТ: pii_dataset (4 065)</span>
+        <span>КЛАССЫ: face · license_plate</span>
+        <span id="gpu-readout">RTX 4070 · 62°C · 152 W</span>
+      </div>
+    </header>
+
+    <main class="stage">
+      <figure class="plate-wrap">
+        <div class="engine-plate">
+          <canvas id="sculpture-canvas" role="img"
+            aria-label="Кинетический 3D-тор Neural Weave, форма которого стабилизируется по мере снижения Loss и роста mAP@50"></canvas>
+        </div>
+        <figcaption class="stage-caption">
+          <span class="phase-label" id="phase-text">Фаза: формирование структуры · рост mAP@50</span>
+          <div class="controls-row">
+            <button type="button" data-mode="amber" class="active">Amber Glow</button>
+            <button type="button" data-mode="monitor">Old Monitor</button>
+            <button type="button" data-mode="braille">Braille</button>
+            <div class="phosphor-row" id="phosphor-row" hidden>
+              <button type="button" data-phosphor="green" class="active">P1 Green</button>
+              <button type="button" data-phosphor="warm">Warm</button>
+              <button type="button" data-phosphor="cool">Cool</button>
+            </div>
+            <button type="button" id="btn-pause" aria-pressed="false">Пауза</button>
+          </div>
+        </figcaption>
+      </figure>
+    </main>
+
+    <section class="instrument-bar" aria-label="Ключевые метрики обучения (симуляция)">
+      <div class="metric-primary">
+        <div class="label">mAP@50 (val · sim)</div>
+        <div class="value" id="val-map50">0.842</div>
+        <div class="metric-sub" id="val-classes">face 0.824 · plate 0.861</div>
+      </div>
+
+      <div class="metric-item">
+        <div class="label">Total Loss (batch)</div>
+        <div class="value" id="val-loss">1.142</div>
+        <div class="sub" id="val-loss-split">box 0.684 · cls 0.458</div>
+      </div>
+
+      <div class="metric-item">
+        <div class="label">Эпоха / Батч</div>
+        <div class="value" id="val-epoch">28 / 50</div>
+        <div class="sub" id="val-batch">batch 094 / 191 · mAP50-95: 0.562</div>
+      </div>
+
+      <div class="metric-item">
+        <div class="label">Learning Rate</div>
+        <div class="value" id="val-lr">0.0044</div>
+        <div class="sub" id="val-chaos">турбулентность: 12.8%</div>
+      </div>
+
+      <div class="scrubber-block">
+        <div class="scrubber-head">
+          <span>ВРЕМЯ ОБУЧЕНИЯ (СИМУЛЯТОР)</span>
+          <button type="button" id="btn-autoplay" aria-pressed="true" style="padding:2px 8px;">Авто: ВКЛ</button>
+        </div>
+        <input id="epoch-slider" type="range" min="1" max="50" step="0.1" value="28" aria-label="Эпоха обучения" />
+        <div class="scrubber-head">
+          <span>Эпоха 1 (хаос)</span>
+          <span>Эпоха 50 (финал)</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { mountEngine } from './engine/mount.mjs';
+    import { simulateMetrics, createNeuralWeaveSource } from './sculpture_sim.mjs';
+
+    const params = new URLSearchParams(location.search);
+    let epochFloat = parseFloat(params.get('epoch') || '28');
+    let autoplay = params.get('static') !== '1';
+    let currentMode = params.get('mode') || 'amber';
+    let currentPhosphor = params.get('phosphor') || 'green';
+    let paused = false;
+
+    const canvas = document.getElementById('sculpture-canvas');
+    const slider = document.getElementById('epoch-slider');
+    const btnPause = document.getElementById('btn-pause');
+    const btnAuto = document.getElementById('btn-autoplay');
+    const phosphorRow = document.getElementById('phosphor-row');
+
+    slider.value = String(epochFloat);
+    btnAuto.setAttribute('aria-pressed', String(autoplay));
+    btnAuto.textContent = autoplay ? 'Авто: ВКЛ' : 'Авто: ВЫКЛ';
+
+    const drawSource = createNeuralWeaveSource();
+    let metrics = simulateMetrics(epochFloat);
+
+    function updateReadout(m) {
+      document.getElementById('val-map50').textContent = m.map50.toFixed(3);
+      document.getElementById('val-classes').textContent = `face ${m.faceMap50.toFixed(3)} · plate ${m.plateMap50.toFixed(3)}`;
+      document.getElementById('val-loss').textContent = m.totalLoss.toFixed(3);
+      document.getElementById('val-loss-split').textContent = `box ${m.boxLoss.toFixed(3)} · cls ${m.clsLoss.toFixed(3)}`;
+      document.getElementById('val-epoch').textContent = `${String(m.epoch).padStart(2, '0')} / ${m.totalEpochs}`;
+      document.getElementById('val-batch').textContent = `batch ${String(m.batch).padStart(3, '0')} / ${m.totalBatches} · mAP50-95: ${m.map5095.toFixed(3)}`;
+      document.getElementById('val-lr').textContent = m.lr.toFixed(4);
+      document.getElementById('val-chaos').textContent = `турбулентность: ${(m.chaos * 100).toFixed(1)}%`;
+      document.getElementById('phase-text').textContent = `Фаза: ${m.phase}`;
+      document.getElementById('gpu-readout').textContent = `RTX 4070 · ${m.gpuTemp}°C · ${m.gpuWatts} W · ${m.vramGb.toFixed(1)} GB`;
+    }
+
+    let engine = null;
+    let lastSimTick = performance.now();
+
+    async function mountCurrent() {
+      if (engine) engine.destroy();
+      phosphorRow.hidden = currentMode !== 'monitor';
+      document.querySelectorAll('[data-mode]').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === currentMode);
+      });
+      document.querySelectorAll('[data-phosphor]').forEach(b => {
+        b.classList.toggle('active', b.dataset.phosphor === currentPhosphor);
+      });
+      engine = await mountEngine({
+        canvas,
+        mode: currentMode,
+        phosphor: currentPhosphor,
+        theme: document.documentElement,
+        source: (ctxInfo) => {
+          const now = performance.now();
+          const dt = Math.min(0.1, (now - lastSimTick) / 1000);
+          lastSimTick = now;
+          if (autoplay && !paused) {
+            epochFloat += dt * 1.4;
+            if (epochFloat > 50) epochFloat = 1;
+            slider.value = epochFloat.toFixed(1);
+          }
+          metrics = simulateMetrics(epochFloat);
+          updateReadout(metrics);
+          return drawSource(ctxInfo, metrics);
+        },
+      });
+      if (paused) engine.pause(true);
+    }
+
+    slider.addEventListener('input', () => {
+      autoplay = false;
+      btnAuto.setAttribute('aria-pressed', 'false');
+      btnAuto.textContent = 'Авто: ВЫКЛ';
+      epochFloat = parseFloat(slider.value);
+      metrics = simulateMetrics(epochFloat);
+      updateReadout(metrics);
+      if (engine) engine.redraw();
+    });
+
+    btnAuto.addEventListener('click', () => {
+      autoplay = !autoplay;
+      btnAuto.setAttribute('aria-pressed', String(autoplay));
+      btnAuto.textContent = autoplay ? 'Авто: ВКЛ' : 'Авто: ВЫКЛ';
+      lastSimTick = performance.now();
+    });
+
+    btnPause.addEventListener('click', () => {
+      paused = !paused;
+      btnPause.setAttribute('aria-pressed', String(paused));
+      btnPause.textContent = paused ? 'Продолжить' : 'Пауза';
+      if (engine) engine.pause(paused);
+    });
+
+    document.querySelectorAll('[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentMode = btn.dataset.mode;
+        mountCurrent();
+      });
+    });
+
+    document.querySelectorAll('[data-phosphor]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentPhosphor = btn.dataset.phosphor;
+        document.querySelectorAll('[data-phosphor]').forEach(b => b.classList.toggle('active', b === btn));
+        if (engine) engine.setOptions({ phosphor: currentPhosphor });
+      });
+    });
+
+    updateReadout(metrics);
+    await mountCurrent();
+    if (params.get('static') === '1') {
+      engine.seek(3.2, true);
+    }
+  </script>
+</body>
+</html>

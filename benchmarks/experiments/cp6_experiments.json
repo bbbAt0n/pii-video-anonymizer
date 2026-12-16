@@ -1,0 +1,193 @@
+{
+  "experiment_1_privacy_utility": {
+    "sample_images": 100,
+    "raw_probe_objects": 105,
+    "results": {
+      "blur": [
+        {
+          "method": "blur",
+          "strength": 1,
+          "raw_objects": 105,
+          "leaked_redetections": 5,
+          "concealment_rate_pct": 95.24,
+          "avg_filter_ms": 0.156
+        },
+        {
+          "method": "blur",
+          "strength": 3,
+          "raw_objects": 105,
+          "leaked_redetections": 5,
+          "concealment_rate_pct": 95.24,
+          "avg_filter_ms": 0.273
+        },
+        {
+          "method": "blur",
+          "strength": 5,
+          "raw_objects": 105,
+          "leaked_redetections": 5,
+          "concealment_rate_pct": 95.24,
+          "avg_filter_ms": 0.394
+        },
+        {
+          "method": "blur",
+          "strength": 8,
+          "raw_objects": 105,
+          "leaked_redetections": 7,
+          "concealment_rate_pct": 93.33,
+          "avg_filter_ms": 0.94
+        },
+        {
+          "method": "blur",
+          "strength": 10,
+          "raw_objects": 105,
+          "leaked_redetections": 8,
+          "concealment_rate_pct": 92.38,
+          "avg_filter_ms": 1.3
+        }
+      ],
+      "pixelate": [
+        {
+          "method": "pixelate",
+          "strength": 1,
+          "raw_objects": 105,
+          "leaked_redetections": 69,
+          "concealment_rate_pct": 34.29,
+          "avg_filter_ms": 0.082
+        },
+        {
+          "method": "pixelate",
+          "strength": 3,
+          "raw_objects": 105,
+          "leaked_redetections": 55,
+          "concealment_rate_pct": 47.62,
+          "avg_filter_ms": 0.085
+        },
+        {
+          "method": "pixelate",
+          "strength": 5,
+          "raw_objects": 105,
+          "leaked_redetections": 30,
+          "concealment_rate_pct": 71.43,
+          "avg_filter_ms": 0.151
+        },
+        {
+          "method": "pixelate",
+          "strength": 8,
+          "raw_objects": 105,
+          "leaked_redetections": 9,
+          "concealment_rate_pct": 91.43,
+          "avg_filter_ms": 0.082
+        },
+        {
+          "method": "pixelate",
+          "strength": 10,
+          "raw_objects": 105,
+          "leaked_redetections": 8,
+          "concealment_rate_pct": 92.38,
+          "avg_filter_ms": 0.086
+        }
+      ],
+      "fill": [
+        {
+          "method": "fill",
+          "strength": 1,
+          "raw_objects": 105,
+          "leaked_redetections": 100,
+          "concealment_rate_pct": 4.76,
+          "avg_filter_ms": 0.078
+        },
+        {
+          "method": "fill",
+          "strength": 3,
+          "raw_objects": 105,
+          "leaked_redetections": 42,
+          "concealment_rate_pct": 60.0,
+          "avg_filter_ms": 0.081
+        },
+        {
+          "method": "fill",
+          "strength": 5,
+          "raw_objects": 105,
+          "leaked_redetections": 5,
+          "concealment_rate_pct": 95.24,
+          "avg_filter_ms": 0.071
+        },
+        {
+          "method": "fill",
+          "strength": 8,
+          "raw_objects": 105,
+          "leaked_redetections": 5,
+          "concealment_rate_pct": 95.24,
+          "avg_filter_ms": 0.066
+        },
+        {
+          "method": "fill",
+          "strength": 10,
+          "raw_objects": 105,
+          "leaked_redetections": 5,
+          "concealment_rate_pct": 95.24,
+          "avg_filter_ms": 0.068
+        }
+      ]
+    }
+  },
+  "experiment_2_antiflicker": {
+    "detection_only": {
+      "frames": 200,
+      "gt_objects": 258,
+      "leaked_objects": 52,
+      "flicker_frames": 39,
+      "leakage_rate_pct": 20.16,
+      "mask_continuity_pct": 79.84,
+      "tracking_overhead_ms": 0.002
+    },
+    "bytetrack_hold_0": {
+      "frames": 200,
+      "gt_objects": 258,
+      "leaked_objects": 52,
+      "flicker_frames": 39,
+      "leakage_rate_pct": 20.16,
+      "mask_continuity_pct": 79.84,
+      "tracking_overhead_ms": 0.036
+    },
+    "bytetrack_hold_5": {
+      "frames": 200,
+      "gt_objects": 258,
+      "leaked_objects": 1,
+      "flicker_frames": 1,
+      "leakage_rate_pct": 0.39,
+      "mask_continuity_pct": 99.61,
+      "tracking_overhead_ms": 0.04
+    }
+  },
+  "experiment_3_fail_closed": {
+    "inference_exception": {
+      "trials": 50,
+      "raw_frame_leaks": 0,
+      "raw_leakage_pct": 0.0,
+      "avg_reaction_ms": 3.18,
+      "max_reaction_ms": 15.84
+    },
+    "detector_uninitialized": {
+      "trials": 50,
+      "raw_frame_leaks": 0,
+      "raw_leakage_pct": 0.0,
+      "avg_reaction_ms": 3.31,
+      "max_reaction_ms": 11.85
+    },
+    "latency_timeout": {
+      "trials": 50,
+      "raw_frame_leaks": 0,
+      "raw_leakage_pct": 0.0,
+      "avg_reaction_ms": 21.91,
+      "max_reaction_ms": 27.91
+    },
+    "corrupted_empty_frame": {
+      "trials": 50,
+      "raw_frame_leaks": 0,
+      "raw_leakage_pct": 0.0,
+      "avg_reaction_ms": 2.94,
+      "max_reaction_ms": 3.82
+    }
+  }
+}

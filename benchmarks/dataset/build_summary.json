@@ -1,0 +1,62 @@
+{
+  "seed": 42,
+  "sources": {
+    "wider_face": {
+      "raw_images": 3226,
+      "dropped_crowd_or_empty": 321,
+      "dropped_boxes": 2102,
+      "selected_images": 2000
+    },
+    "russian_plates": {
+      "raw_images": 783,
+      "dropped_closeup": 218,
+      "selected_images": 565
+    },
+    "keremberke_plates": {
+      "raw_images": 8823,
+      "dropped_invalid": 26,
+      "selected_images": 1500
+    }
+  },
+  "pseudo_labeling": {
+    "faces_added_to_plates": 63,
+    "plates_added_to_faces": 8,
+    "plate_imgs_enriched": 34,
+    "face_imgs_enriched": 7
+  },
+  "splits": {
+    "train": {
+      "images": 3049,
+      "faces": 6423,
+      "plates": 1724,
+      "joint_images": 31,
+      "by_source": {
+        "wider_face": 1500,
+        "russian_plates": 424,
+        "keremberke_plates": 1125
+      }
+    },
+    "val": {
+      "images": 610,
+      "faces": 1264,
+      "plates": 329,
+      "joint_images": 6,
+      "by_source": {
+        "wider_face": 300,
+        "russian_plates": 85,
+        "keremberke_plates": 225
+      }
+    },
+    "test": {
+      "images": 406,
+      "faces": 668,
+      "plates": 230,
+      "joint_images": 4,
+      "by_source": {
+        "wider_face": 200,
+        "russian_plates": 56,
+        "keremberke_plates": 150
+      }
+    }
+  }
+}

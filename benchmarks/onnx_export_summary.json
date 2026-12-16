@@ -1,0 +1,44 @@
+{
+  "yolo26n_pii_best": {
+    "pt_path": "weights\\yolo26n_pii_best.pt",
+    "onnx_path": "weights\\yolo26n_pii_best.onnx",
+    "pt_size_mb": 5.18,
+    "onnx_size_mb": 9.4,
+    "input_name": "images",
+    "input_shape": [
+      1,
+      3,
+      640,
+      640
+    ],
+    "output_name": "output0",
+    "output_shape": [
+      1,
+      6,
+      8400
+    ],
+    "max_count_diff_on_samples": 0,
+    "mean_box_iou_parity": 0.9808
+  },
+  "yolov8n_pii_best": {
+    "pt_path": "weights\\yolov8n_pii_best.pt",
+    "onnx_path": "weights\\yolov8n_pii_best.onnx",
+    "pt_size_mb": 6.18,
+    "onnx_size_mb": 12.18,
+    "input_name": "images",
+    "input_shape": [
+      1,
+      3,
+      640,
+      640
+    ],
+    "output_name": "output0",
+    "output_shape": [
+      1,
+      6,
+      8400
+    ],
+    "max_count_diff_on_samples": 0,
+    "mean_box_iou_parity": 0.9341
+  }
+}

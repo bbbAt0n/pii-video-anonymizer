@@ -1,0 +1,81 @@
+{
+  "run_name": "yolo26s_pii_960_night",
+  "base_weights": "yolo26s.pt",
+  "best_weights": "weights\\yolo26s_pii_best.pt",
+  "weights_size_mb": 20.33,
+  "train_imgsz": 960,
+  "epochs": 40,
+  "train_duration_sec": 2363.1,
+  "train_duration_min": 39.39,
+  "augmentations": [
+    "MotionBlur",
+    "RandomBrightnessContrast",
+    "RandomGamma",
+    "ISONoise",
+    "ColorJitter",
+    "ImageCompression",
+    "ToGray"
+  ],
+  "test_960": {
+    "imgsz": 960,
+    "overall": {
+      "precision": 0.9473,
+      "recall": 0.8768,
+      "f1": 0.9107,
+      "map50": 0.9397,
+      "map50_95": 0.6246
+    },
+    "per_class": {
+      "face": {
+        "precision": 0.9441,
+        "recall": 0.8338,
+        "f1": 0.8856,
+        "map50": 0.9271,
+        "map50_95": 0.6019
+      },
+      "license_plate": {
+        "precision": 0.9506,
+        "recall": 0.9198,
+        "f1": 0.9349,
+        "map50": 0.9523,
+        "map50_95": 0.6473
+      }
+    },
+    "speed_1080p_fp16": {
+      "mean_ms": 9.6,
+      "p95_ms": 16.24,
+      "fps": 104.1
+    }
+  },
+  "test_1280": {
+    "imgsz": 1280,
+    "overall": {
+      "precision": 0.9658,
+      "recall": 0.8565,
+      "f1": 0.9079,
+      "map50": 0.9328,
+      "map50_95": 0.6149
+    },
+    "per_class": {
+      "face": {
+        "precision": 0.96,
+        "recall": 0.8204,
+        "f1": 0.8847,
+        "map50": 0.9305,
+        "map50_95": 0.6106
+      },
+      "license_plate": {
+        "precision": 0.9716,
+        "recall": 0.8926,
+        "f1": 0.9305,
+        "map50": 0.9352,
+        "map50_95": 0.6193
+      }
+    },
+    "speed_1080p_fp16": {
+      "mean_ms": 12.79,
+      "p95_ms": 17.44,
+      "fps": 78.2
+    }
+  }
+}

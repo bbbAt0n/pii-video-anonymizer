@@ -1,0 +1,125 @@
+{
+  "run_name": "yolo26s_pii_v2_distill",
+  "base_weights": "yolo26s_pii_best.pt",
+  "best_weights": "weights\\yolo26s_pii_v2_best.pt",
+  "weights_size_mb": 20.32,
+  "train_imgsz": 960,
+  "epochs": 25,
+  "lr0": 0.0025,
+  "train_duration_sec": 2435.2,
+  "train_duration_min": 40.59,
+  "clean_test_960": {
+    "imgsz": 960,
+    "overall": {
+      "precision": 0.9448,
+      "recall": 0.8531,
+      "f1": 0.8966,
+      "map50": 0.9266,
+      "map50_95": 0.6144
+    },
+    "per_class": {
+      "face": {
+        "precision": 0.9442,
+        "recall": 0.8323,
+        "f1": 0.8847,
+        "map50": 0.9166,
+        "map50_95": 0.6039
+      },
+      "license_plate": {
+        "precision": 0.9455,
+        "recall": 0.8739,
+        "f1": 0.9083,
+        "map50": 0.9367,
+        "map50_95": 0.6249
+      }
+    }
+  },
+  "clean_test_1280": {
+    "imgsz": 1280,
+    "overall": {
+      "precision": 0.9343,
+      "recall": 0.8593,
+      "f1": 0.8952,
+      "map50": 0.9233,
+      "map50_95": 0.6101
+    },
+    "per_class": {
+      "face": {
+        "precision": 0.9347,
+        "recall": 0.8359,
+        "f1": 0.8826,
+        "map50": 0.9203,
+        "map50_95": 0.6117
+      },
+      "license_plate": {
+        "precision": 0.9339,
+        "recall": 0.8826,
+        "f1": 0.9075,
+        "map50": 0.9264,
+        "map50_95": 0.6086
+      }
+    }
+  },
+  "night_blur_test_960": {
+    "imgsz": 960,
+    "overall": {
+      "precision": 0.8531,
+      "recall": 0.5708,
+      "f1": 0.684,
+      "map50": 0.6704,
+      "map50_95": 0.3821
+    },
+    "per_class": {
+      "face": {
+        "precision": 0.8655,
+        "recall": 0.5913,
+        "f1": 0.7026,
+        "map50": 0.6784,
+        "map50_95": 0.393
+      },
+      "license_plate": {
+        "precision": 0.8406,
+        "recall": 0.5504,
+        "f1": 0.6652,
+        "map50": 0.6624,
+        "map50_95": 0.3712
+      }
+    }
+  },
+  "night_blur_test_1280": {
+    "imgsz": 1280,
+    "overall": {
+      "precision": 0.8399,
+      "recall": 0.5061,
+      "f1": 0.6316,
+      "map50": 0.6026,
+      "map50_95": 0.3354
+    },
+    "per_class": {
+      "face": {
+        "precision": 0.8727,
+        "recall": 0.5644,
+        "f1": 0.6854,
+        "map50": 0.6601,
+        "map50_95": 0.3815
+      },
+      "license_plate": {
+        "precision": 0.8072,
+        "recall": 0.4478,
+        "f1": 0.576,
+        "map50": 0.5451,
+        "map50_95": 0.2894
+      }
+    }
+  },
+  "speed_960_1080p": {
+    "mean_ms": 10.82,
+    "p95_ms": 12.34,
+    "fps": 92.4
+  },
+  "speed_1280_1080p": {
+    "mean_ms": 16.61,
+    "p95_ms": 17.92,
+    "fps": 60.2
+  }
+}

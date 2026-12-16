@@ -1,0 +1,22 @@
+{
+  "total_images": 4065,
+  "total_boxes": 10638,
+  "total_faces": 8355,
+  "total_plates": 2283,
+  "joint_face_and_plate_images": 41,
+  "validation_errors": 0,
+  "scale_stats": {
+    "face_median_area_pct": 0.273,
+    "plate_median_area_pct": 2.769,
+    "face_scale_buckets": {
+      "Мелкие (<1%)": 6640,
+      "Средние (1–5%)": 1279,
+      "Крупные (>5%)": 436
+    },
+    "plate_scale_buckets": {
+      "Мелкие (<1%)": 446,
+      "Средние (1–5%)": 1196,
+      "Крупные (>5%)": 641
+    }
+  }
+}

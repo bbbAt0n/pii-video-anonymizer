@@ -1,0 +1,78 @@
+{
+  "yolo26n_pii": {
+    "run_name": "yolo26n_pii",
+    "base_weights": "yolo26n.pt",
+    "best_weights": "weights\\yolo26n_pii_best.pt",
+    "weights_size_mb": 5.44,
+    "train_duration_sec": 872.1,
+    "train_duration_min": 14.54,
+    "telemetry_file": "benchmarks\\training\\yolo26n_pii_telemetry.jsonl",
+    "test_overall": {
+      "precision": 0.9523,
+      "recall": 0.8736,
+      "f1": 0.9112,
+      "map50": 0.9271,
+      "map50_95": 0.6137
+    },
+    "test_per_class": {
+      "face": {
+        "precision": 0.9535,
+        "recall": 0.8159,
+        "f1": 0.8793,
+        "map50": 0.8966,
+        "map50_95": 0.5618
+      },
+      "license_plate": {
+        "precision": 0.9512,
+        "recall": 0.9312,
+        "f1": 0.9411,
+        "map50": 0.9576,
+        "map50_95": 0.6656
+      }
+    },
+    "test_speed_ms": {
+      "preprocess": 0.43,
+      "inference": 2.04,
+      "loss": 0.0,
+      "postprocess": 0.69
+    }
+  },
+  "yolov8n_pii": {
+    "run_name": "yolov8n_pii",
+    "base_weights": "yolov8n.pt",
+    "best_weights": "weights\\yolov8n_pii_best.pt",
+    "weights_size_mb": 6.48,
+    "train_duration_sec": 610.2,
+    "train_duration_min": 10.17,
+    "telemetry_file": "benchmarks\\training\\yolov8n_pii_telemetry.jsonl",
+    "test_overall": {
+      "precision": 0.9472,
+      "recall": 0.8576,
+      "f1": 0.9002,
+      "map50": 0.9251,
+      "map50_95": 0.6086
+    },
+    "test_per_class": {
+      "face": {
+        "precision": 0.9315,
+        "recall": 0.8099,
+        "f1": 0.8664,
+        "map50": 0.8866,
+        "map50_95": 0.5656
+      },
+      "license_plate": {
+        "precision": 0.963,
+        "recall": 0.9052,
+        "f1": 0.9332,
+        "map50": 0.9637,
+        "map50_95": 0.6515
+      }
+    },
+    "test_speed_ms": {
+      "preprocess": 0.51,
+      "inference": 1.67,
+      "loss": 0.0,
+      "postprocess": 0.69
+    }
+  }
+}

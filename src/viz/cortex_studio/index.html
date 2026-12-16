@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="ru" data-palette="graphite">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mycelial Cortex ASCII Studio · YOLO26n-PII (CP-2)</title>
+  <style>
+    /* 3 fresh matte ITM palettes (zero tired beige/amber, zero neon cyberpunk) */
+    [data-palette="graphite"] {
+      --itm-color-canvas: #1B2022;
+      --itm-color-surface: #232A2D;
+      --itm-color-text: #E5ECE9;
+      --itm-color-muted: #9CB0AA;
+      --itm-color-accent: #C7E340;
+      --itm-color-face: #F07B56;
+      --itm-color-plate: #7CC2D6;
+      --itm-color-border: #5E6E6B;
+      --itm-color-divider: #343E41;
+      --itm-sel-bg: #C7E340;
+      --itm-sel-fg: #181D1E;
+    }
+    [data-palette="mint"] {
+      --itm-color-canvas: #C6DCCD;
+      --itm-color-surface: #DCEBE0;
+      --itm-color-text: #1E2623;
+      --itm-color-muted: #47564E;
+      --itm-color-accent: #A83518;
+      --itm-color-face: #C94624;
+      --itm-color-plate: #225B57;
+      --itm-color-border: #63756A;
+      --itm-color-divider: #9FB5A7;
+      --itm-sel-bg: #1E2623;
+      --itm-sel-fg: #DCEBE0;
+    }
+    [data-palette="concrete"] {
+      --itm-color-canvas: #DFE3E5;
+      --itm-color-surface: #CFD6DA;
+      --itm-color-text: #181C20;
+      --itm-color-muted: #4A545C;
+      --itm-color-accent: #B83A1A;
+      --itm-color-face: #D94E2A;
+      --itm-color-plate: #275B78;
+      --itm-color-border: #68737C;
+      --itm-color-divider: #AEB7BE;
+      --itm-sel-bg: #181C20;
+      --itm-sel-fg: #DFE3E5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--itm-color-canvas);
+      color: var(--itm-color-text);
+      font-family: "Segoe UI", "Inter", system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+    .studio {
+      max-width: 1440px;
+      height: 100vh;
+      min-height: 820px;
+      margin: 0 auto;
+      padding: 16px 28px;
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 20px;
+    }
+    /* Dominant Artwork Plate (~79% of viewport width, 100% height, zero clipping) */
+    .stage {
+      border: 1px solid var(--itm-color-border);
+      background: var(--itm-color-surface);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      overflow: hidden;
+    }
+    .stage-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--itm-color-divider);
+      font-family: "Consolas", "SFMono-Regular", monospace;
+      font-size: 11px;
+      color: var(--itm-color-muted);
+    }
+    .stage-head strong {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 14px;
+      color: var(--itm-color-text);
+    }
+    .rec-pill {
+      display: inline-block;
+      border: 1px solid var(--itm-color-accent);
+      color: var(--itm-color-accent);
+      padding: 2px 8px;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+    }
+    .rec-pill[data-recording="true"] {
+      background: #C93B2B;
+      border-color: #C93B2B;
+      color: #ffffff;
+    }
+
+    .canvas-host {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 540px;
+      background: var(--itm-color-surface);
+    }
+    .canvas-host[data-dark-screen="true"] {
+      background: #151714;
+    }
+    .engine-box {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #art-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #vector-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    [hidden] { display: none !important; }
+
+    .stage-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 16px;
+      border-top: 1px solid var(--itm-color-divider);
+      font-family: "Consolas", "SFMono-Regular", monospace;
+      font-size: 11px;
+      color: var(--itm-color-muted);
+    }
+
+    /* Compact Instrument Control Rail */
+    .rail {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 2px 0;
+      overflow-y: auto;
+    }
+    .rail-group { display: flex; flex-direction: column; gap: 10px; }
+    .kicker {
+      font-family: "Consolas", monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--itm-color-accent);
+    }
+    .big-num {
+      font-family: "Consolas", monospace;
+      font-size: 54px;
+      font-weight: 600;
+      line-height: 0.96;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .big-sub {
+      font-family: "Consolas", monospace;
+      font-size: 11px;
+      color: var(--itm-color-muted);
+      margin-top: 4px;
+    }
+    .rule { border: 0; border-top: 1px solid var(--itm-color-divider); }
+
+    .ledger {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: "Consolas", monospace;
+      font-size: 11.5px;
+    }
+    .ledger td {
+      padding: 5px 0;
+      border-bottom: 1px solid var(--itm-color-divider);
+      font-variant-numeric: tabular-nums;
+    }
+    .ledger td:first-child { color: var(--itm-color-muted); }
+    .ledger td:last-child { text-align: right; color: var(--itm-color-text); font-weight: 500; }
+
+    .ctrl-label {
+      font-family: "Consolas", monospace;
+      font-size: 10px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--itm-color-muted);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .btn-row { display: flex; gap: 5px; flex-wrap: wrap; }
+    button {
+      font-family: "Consolas", monospace;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: transparent;
+      color: var(--itm-color-text);
+      border: 1px solid var(--itm-color-border);
+      padding: 5px 8px;
+      cursor: pointer;
+      border-radius: 0;
+    }
+    button:hover { background: var(--itm-color-surface); }
+    button.active, button[aria-pressed="true"] {
+      background: var(--itm-sel-bg);
+      color: var(--itm-sel-fg);
+      border-color: var(--itm-sel-bg);
+    }
+    button.rec-btn {
+      width: 100%;
+      padding: 9px 10px;
+      font-weight: 600;
+      border-color: var(--itm-color-accent);
+      color: var(--itm-color-accent);
+    }
+    button.rec-btn[data-recording="true"] {
+      background: #C93B2B;
+      border-color: #C93B2B;
+      color: #ffffff;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--itm-color-accent); cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="studio">
+    <section class="stage">
+      <div class="stage-head">
+        <strong id="head-title">Mycelial Cortex · YOLO26n-PII (Реальные 50 эпох CP-2)</strong>
+        <span class="rec-pill" id="status-pill" data-recording="false">LIVE REPLAY · 30 ГЦ</span>
+      </div>
+
+      <div class="canvas-host" id="canvas-host" data-dark-screen="false">
+        <div class="engine-box" id="engine-box">
+          <canvas id="art-canvas" role="img"
+            aria-label="Кинетическая 3D-крона нейронных связей Mycelial Cortex в режиме ASCII/растра"></canvas>
+        </div>
+        <canvas id="vector-canvas" hidden role="img"
+          aria-label="Кинетическая 3D-крона нейронных связей Mycelial Cortex в векторном режиме"></canvas>
+      </div>
+
+      <div class="stage-foot">
+        <span id="foot-phase">Эпоха 50/50 · Обучение завершено</span>
+        <span id="foot-branches">Ветвей: 0 / 0 · вращение и импульсы активны</span>
+      </div>
+    </section>
+
+    <aside class="rail">
+      <div class="rail-group">
+        <div>
+          <div class="kicker">mAP@50 (VAL · РЕАЛЬНЫЕ ДАННЫЕ)</div>
+          <div class="big-num" id="v-map50">0.000</div>
+          <div class="big-sub" id="v-map95">mAP@50-95: 0.000 · TEST: 0.9271</div>
+        </div>
+
+        <hr class="rule" />
+
+        <table class="ledger">
+          <tr><td>Эпоха</td><td id="v-ep">01 / 50</td></tr>
+          <tr><td>Накопленный рост</td><td id="v-growth">0%</td></tr>
+          <tr><td>Val Box / Cls Loss</td><td id="v-loss">0.00 / 0.00</td></tr>
+          <tr><td>Precision / Recall</td><td id="v-pr">0.00 / 0.00</td></tr>
+          <tr><td>Learning Rate</td><td id="v-lr">0.00000</td></tr>
+        </table>
+
+        <div>
+          <div class="ctrl-label"><span>Рендерер (ASCII / Вектор)</span></div>
+          <div class="btn-row">
+            <button type="button" data-renderer="braille" class="active">Braille ASCII</button>
+            <button type="button" data-renderer="monitor">Old Monitor</button>
+            <button type="button" data-renderer="halftone">Halftone</button>
+            <button type="button" data-renderer="vector">Vector</button>
+          </div>
+          <div class="btn-row" id="phosphor-row" style="margin-top:6px;" hidden>
+            <button type="button" data-phosphor="cool" class="active">Cool Ice</button>
+            <button type="button" data-phosphor="green">P1 Green</button>
+            <button type="button" data-phosphor="warm">Warm</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="ctrl-label"><span>Палитра (ITM)</span></div>
+          <div class="btn-row">
+            <button type="button" data-palette-btn="graphite" class="active">Графит</button>
+            <button type="button" data-palette-btn="mint">Мята</button>
+            <button type="button" data-palette-btn="concrete">Бетон</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="ctrl-label"><span>Модель (Лог CP-2)</span></div>
+          <div class="btn-row">
+            <button type="button" data-model="yolo26n_pii" class="active">YOLO26n-PII</button>
+            <button type="button" data-model="yolov8n_pii">YOLOv8n-PII</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="rail-group">
+        <div>
+          <div class="ctrl-label">
+            <span>Эпоха 1 → 50</span>
+            <span id="v-speed-lbl">50 сек (1 ep/s)</span>
+          </div>
+          <input id="slider" type="range" min="1" max="50" step="0.05" value="1" aria-label="Эпоха обучения" />
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" id="btn-ep1">До (Ep 01)</button>
+            <button type="button" id="btn-ep50">После (Ep 50)</button>
+            <button type="button" id="btn-play" aria-pressed="true">Воспр.</button>
+            <button type="button" id="btn-pause" aria-pressed="false">Пауза</button>
+          </div>
+          <div class="btn-row" style="margin-top:6px;">
+            <button type="button" data-speed="0.55">Медленно (90с)</button>
+            <button type="button" data-speed="1.0" class="active">Норма (50с)</button>
+            <button type="button" data-speed="2.0">Быстро (25с)</button>
+          </div>
+        </div>
+
+        <button type="button" class="rec-btn" id="btn-rec" data-recording="false">
+          ● Записать таймлапс (Ep 01 → 50 · WebM)
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module">
+    import { mountEngine } from './engine/mount.mjs';
+    import { loadMonotonicTelemetry, sampleMonotonicEpoch, buildCortexTree, renderCortexFrame } from './cortex_engine.mjs';
+
+    const params = new URLSearchParams(location.search);
+    const root = document.documentElement;
+
+    let modelKey = params.get('model') || 'yolo26n_pii';
+    let rendererMode = params.get('renderer') || 'braille'; // braille | monitor | halftone | vector
+    let phosphor = params.get('phosphor') || 'cool';
+    let palette = params.get('palette') || 'graphite';
+    let epochFloat = parseFloat(params.get('epoch') || '1');
+    let speedEpPerSec = parseFloat(params.get('speed') || '1.0');
+    let playing = params.get('static') !== '1';
+    let paused = false;
+
+    root.setAttribute('data-palette', palette);
+
+    const host = document.getElementById('canvas-host');
+    const engineBox = document.getElementById('engine-box');
+    const artCanvas = document.getElementById('art-canvas');
+    const vecCanvas = document.getElementById('vector-canvas');
+    const vecCtx = vecCanvas.getContext('2d');
+    const slider = document.getElementById('slider');
+    const phosphorRow = document.getElementById('phosphor-row');
+    const statusPill = document.getElementById('status-pill');
+    const btnPlay = document.getElementById('btn-play');
+    const btnPause = document.getElementById('btn-pause');
+    const btnRec = document.getElementById('btn-rec');
+
+    slider.value = String(epochFloat);
+    btnPlay.setAttribute('aria-pressed', String(playing));
+
+    let epochs = await loadMonotonicTelemetry(modelKey);
+    const branches = buildCortexTree(2626);
+    const offscreenSource = document.createElement('canvas');
+    const offCtx = offscreenSource.getContext('2d');
+
+    let engine = null;
+    let vecRaf = null;
+    let simClock = 0;
+    let lastTs = performance.now();
+    let activeBranchesCount = 0;
+
+    // Recording state
+    let recorder = null;
+    let recordedChunks = [];
+    let isRecording = false;
+    let postDoneHoldSec = 0;
+
+    function getThemeColors() {
+      const s = getComputedStyle(root);
+      return {
+        bg: s.getPropertyValue('--itm-color-surface').trim(),
+        ink: s.getPropertyValue('--itm-color-text').trim(),
+        muted: s.getPropertyValue('--itm-color-muted').trim(),
+        divider: s.getPropertyValue('--itm-color-divider').trim(),
+        face: s.getPropertyValue('--itm-color-face').trim(),
+        plate: s.getPropertyValue('--itm-color-plate').trim(),
+      };
+    }
+
+    function updateHud(m) {
+      const testScore = modelKey === 'yolo26n_pii' ? '0.9271' : '0.9251';
+      document.getElementById('v-map50').textContent = m.map50.toFixed(3);
+      document.getElementById('v-map95').textContent = `mAP@50-95: ${m.map50_95.toFixed(3)} · TEST: ${testScore}`;
+      document.getElementById('v-ep').textContent = `${String(m.epoch).padStart(2, '0')} / ${m.totalEpochs}`;
+      document.getElementById('v-growth').textContent = `${Math.round(m.growth * 100)}%`;
+      document.getElementById('v-loss').textContent = `${m.valBox.toFixed(2)} / ${m.valCls.toFixed(2)}`;
+      document.getElementById('v-pr').textContent = `${m.precision.toFixed(2)} / ${m.recall.toFixed(2)}`;
+      document.getElementById('v-lr').textContent = m.lr.toFixed(5);
+      document.getElementById('foot-phase').textContent = `Эпоха ${m.epoch}/${m.totalEpochs} · ${m.phase}`;
+      document.getElementById('foot-branches').textContent =
+        `Ветвей: ${activeBranchesCount} / ${branches.length} · динамика активна`;
+      document.getElementById('head-title').textContent =
+        `Mycelial Cortex · ${modelKey === 'yolo26n_pii' ? 'YOLO26n-PII' : 'YOLOv8n-PII'} (Реальные 50 эпох CP-2)`;
+    }
+
+    function stepSimulation(dt) {
+      if (!paused) {
+        // Continuous clock NEVER stops at Ep 50 -> living rotation & pulses always active!
+        simClock += dt;
+        if (playing) {
+          if (epochFloat < epochs.length) {
+            epochFloat = Math.min(epochs.length, epochFloat + dt * speedEpPerSec);
+            slider.value = epochFloat.toFixed(2);
+          } else if (isRecording) {
+            postDoneHoldSec += dt;
+            if (postDoneHoldSec >= 3.0) {
+              stopRecording();
+            }
+          }
+        }
+      }
+      return sampleMonotonicEpoch(epochs, epochFloat);
+    }
+
+    function resizeVector() {
+      const rect = host.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      vecCanvas.width = Math.round(rect.width * dpr);
+      vecCanvas.height = Math.round(rect.height * dpr);
+      vecCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function stopVectorLoop() {
+      if (vecRaf !== null) {
+        cancelAnimationFrame(vecRaf);
+        vecRaf = null;
+      }
+    }
+
+    function startVectorLoop() {
+      stopVectorLoop();
+      resizeVector();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        const m = stepSimulation(dt);
+        activeBranchesCount = renderCortexFrame({
+          ctx: vecCtx,
+          width: vecCanvas.clientWidth,
+          height: vecCanvas.clientHeight,
+          branches,
+          metrics: m,
+          seconds: simClock,
+          mode: 'vector',
+          colors: getThemeColors(),
+        });
+        updateHud(m);
+        vecRaf = requestAnimationFrame(loop);
+      }
+      lastTs = performance.now();
+      vecRaf = requestAnimationFrame(loop);
+    }
+
+    async function mountRenderer() {
+      if (engine) {
+        engine.destroy();
+        engine = null;
+      }
+      stopVectorLoop();
+
+      phosphorRow.hidden = rendererMode !== 'monitor';
+      host.setAttribute('data-dark-screen', String(rendererMode === 'monitor'));
+
+      document.querySelectorAll('[data-renderer]').forEach(b => b.classList.toggle('active', b.dataset.renderer === rendererMode));
+      document.querySelectorAll('[data-phosphor]').forEach(b => b.classList.toggle('active', b.dataset.phosphor === phosphor));
+      document.querySelectorAll('[data-palette-btn]').forEach(b => b.classList.toggle('active', b.dataset.paletteBtn === palette));
+      document.querySelectorAll('[data-model]').forEach(b => b.classList.toggle('active', b.dataset.model === modelKey));
+
+      if (rendererMode === 'vector') {
+        engineBox.hidden = true;
+        vecCanvas.hidden = false;
+        startVectorLoop();
+        return;
+      }
+
+      vecCanvas.hidden = true;
+      engineBox.hidden = false;
+      lastTs = performance.now();
+
+      engine = await mountEngine({
+        canvas: artCanvas,
+        mode: rendererMode,
+        phosphor,
+        theme: root,
+        source: ({ width, height }) => {
+          const now = performance.now();
+          const dt = Math.min(0.05, (now - lastTs) / 1000);
+          lastTs = now;
+          const m = stepSimulation(dt);
+          if (offscreenSource.width !== width || offscreenSource.height !== height) {
+            offscreenSource.width = width;
+            offscreenSource.height = height;
+          }
+          activeBranchesCount = renderCortexFrame({
+            ctx: offCtx,
+            width,
+            height,
+            branches,
+            metrics: m,
+            seconds: simClock,
+            mode: 'raster',
+            colors: getThemeColors(),
+          });
+          updateHud(m);
+          return offscreenSource;
+        },
+      });
+      if (paused) engine.pause(true);
+    }
+
+    // 60 FPS / 30 FPS Timelapse Video Recorder directly from active canvas
+    function startRecording() {
+      const targetCanvas = rendererMode === 'vector' ? vecCanvas : artCanvas;
+      const stream = targetCanvas.captureStream(rendererMode === 'vector' ? 60 : 30);
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+      recordedChunks = [];
+      recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 });
+      recorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${modelKey}_cortex_${rendererMode}_timelapse.webm`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      };
+
+      // Reset to Epoch 1 and play full growth + 3s post-training living showcase
+      epochFloat = 1;
+      slider.value = '1';
+      postDoneHoldSec = 0;
+      playing = true;
+      paused = false;
+      btnPlay.setAttribute('aria-pressed', 'true');
+      btnPause.setAttribute('aria-pressed', 'false');
+      if (engine) engine.pause(false);
+
+      isRecording = true;
+      btnRec.setAttribute('data-recording', 'true');
+      btnRec.textContent = '■ Остановить и сохранить WebM';
+      statusPill.setAttribute('data-recording', 'true');
+      statusPill.textContent = '● ЗАПИСЬ ТАЙМЛАПСА...';
+      recorder.start();
+    }
+
+    function stopRecording() {
+      if (!isRecording) return;
+      isRecording = false;
+      btnRec.setAttribute('data-recording', 'false');
+      btnRec.textContent = '● Записать таймлапс (Ep 01 → 50 · WebM)';
+      statusPill.setAttribute('data-recording', 'false');
+      statusPill.textContent = 'LIVE REPLAY · 30 ГЦ';
+      if (recorder && recorder.state !== 'inactive') recorder.stop();
+    }
+
+    // Wire UI controls
+    slider.addEventListener('input', () => {
+      playing = false;
+      btnPlay.setAttribute('aria-pressed', 'false');
+      epochFloat = parseFloat(slider.value);
+      if (engine) engine.redraw();
+    });
+
+    document.getElementById('btn-ep1').addEventListener('click', () => {
+      playing = false;
+      btnPlay.setAttribute('aria-pressed', 'false');
+      epochFloat = 1;
+      slider.value = '1';
+      if (engine) engine.redraw();
+    });
+    document.getElementById('btn-ep50').addEventListener('click', () => {
+      playing = false;
+      btnPlay.setAttribute('aria-pressed', 'false');
+      epochFloat = epochs.length;
+      slider.value = String(epochs.length);
+      if (engine) engine.redraw();
+    });
+
+    btnPlay.addEventListener('click', () => {
+      if (epochFloat >= epochs.length - 0.05) epochFloat = 1;
+      playing = !playing;
+      paused = false;
+      btnPlay.setAttribute('aria-pressed', String(playing));
+      btnPause.setAttribute('aria-pressed', 'false');
+      if (engine) engine.pause(false);
+    });
+
+    btnPause.addEventListener('click', () => {
+      paused = !paused;
+      btnPause.setAttribute('aria-pressed', String(paused));
+      if (engine) engine.pause(paused);
+    });
+
+    btnRec.addEventListener('click', () => {
+      if (isRecording) stopRecording();
+      else startRecording();
+    });
+
+    document.querySelectorAll('[data-renderer]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        rendererMode = btn.dataset.renderer;
+        mountRenderer();
+      });
+    });
+
+    document.querySelectorAll('[data-phosphor]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        phosphor = btn.dataset.phosphor;
+        document.querySelectorAll('[data-phosphor]').forEach(b => b.classList.toggle('active', b === btn));
+        if (engine) engine.setOptions({ phosphor });
+      });
+    });
+
+    document.querySelectorAll('[data-palette-btn]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        palette = btn.dataset.paletteBtn;
+        root.setAttribute('data-palette', palette);
+        document.querySelectorAll('[data-palette-btn]').forEach(b => b.classList.toggle('active', b === btn));
+        if (engine) engine.redraw();
+      });
+    });
+
+    document.querySelectorAll('[data-model]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        modelKey = btn.dataset.model;
+        epochs = await loadMonotonicTelemetry(modelKey);
+        document.querySelectorAll('[data-model]').forEach(b => b.classList.toggle('active', b === btn));
+        if (engine) engine.redraw();
+      });
+    });
+
+    document.querySelectorAll('[data-speed]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        speedEpPerSec = parseFloat(btn.dataset.speed);
+        document.querySelectorAll('[data-speed]').forEach(b => b.classList.toggle('active', b === btn));
+        const sec = Math.round(50 / speedEpPerSec);
+        document.getElementById('v-speed-lbl').textContent = `${sec} сек (${speedEpPerSec} ep/s)`;
+      });
+    });
+
+    window.addEventListener('resize', () => { if (rendererMode === 'vector') resizeVector(); });
+
+    await mountRenderer();
+    if (params.get('static') === '1' && engine) {
+      engine.seek(4.0, true);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru" data-scene="weave">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Три живые 2D-композиции для наблюдения за обучением YOLO26n-PII.">
+  <link rel="icon" href="data:,">
+  <title>Genesis · Визуализация обучения YOLO26n-PII</title>
+  <link rel="stylesheet" href="genesis.css">
+  <script type="module" src="genesis.mjs"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <a class="brand" href="../index.html" aria-label="Genesis, к архиву превью">
+        <span class="mark" aria-hidden="true"></span><span>GENESIS<small>YOLO26n-PII</small></span>
+      </a>
+      <nav aria-label="Визуализации">
+        <a href="?scene=weave" data-direction="weave" aria-current="page"><span>A</span> Переплетение</a>
+        <a href="?scene=strata" data-direction="strata"><span>B</span> Поле отклика</a>
+        <a href="?scene=lattice" data-direction="lattice"><span>C</span> Матрица</a>
+      </nav>
+      <div class="source"><i aria-hidden="true"></i> Симуляция</div>
+    </header>
+
+    <main class="composition">
+      <header class="intro">
+        <div class="title-block">
+          <div class="eyebrow">Дообучение модели</div>
+          <h1 id="scene-name">Переплетение</h1>
+        </div>
+        <p id="scene-description">Новые нити нарастают вокруг исходного контура. По мере роста mAP между ними появляются связи.</p>
+      </header>
+
+      <figure class="stage" aria-labelledby="scene-name stage-caption">
+        <div class="stage-line" aria-hidden="true"><span></span><span></span></div>
+        <span class="renderer" id="renderer">Braille</span>
+        <canvas id="sculpture" role="img" aria-label="Плоский плетёный контур из тонких точечных линий и поперечных связей"></canvas>
+        <figcaption id="stage-caption">
+          <span id="phase" role="status">Рост</span>
+          <span id="growth"></span>
+        </figcaption>
+      </figure>
+
+      <section class="telemetry" aria-label="Метрики симуляции">
+        <h2>Телеметрия</h2>
+        <dl>
+          <div class="reading"><dt>Эпоха</dt><dd id="epoch">—</dd><small id="batch"></small></div>
+          <div class="reading"><dt>Loss <span>· батч</span></dt><dd id="loss">—</dd><canvas width="200" height="34" id="loss-trace" aria-hidden="true"></canvas></div>
+          <div class="reading"><dt>mAP@50 <span>· валидация</span></dt><dd id="map">—</dd><canvas width="200" height="34" id="map-trace" aria-hidden="true"></canvas></div>
+          <div class="reading learning-rate"><dt>Learning rate</dt><dd id="lr">—</dd><small>Cosine decay</small></div>
+        </dl>
+      </section>
+
+      <section class="transport" aria-label="Управление симуляцией">
+        <div class="timeline">
+          <label class="sr-only" for="progress">Ход симуляции по эпохам</label>
+          <input id="progress" type="range" min="0" max="9550" value="4011" step="1">
+          <div class="milestones" aria-label="Стадии обучения">
+            <button type="button" data-seek="0">Старт</button>
+            <button type="button" data-seek="0.42">Рост</button>
+            <button type="button" data-seek="1">Финал</button>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="reset" id="reset">С начала</button>
+          <button type="button" class="play" id="play"><span aria-hidden="true" id="play-icon">▶</span><span id="play-label">Запустить</span></button>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>Детекция <code>face</code> / <code>license_plate</code></span><a href="../index.html">Архив превью ↗</a></footer>
+  </div>
+</body>
+</html>

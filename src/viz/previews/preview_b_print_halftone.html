@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Вариант B — Print Halftone Core · YOLO26n-PII</title>
+  <style>
+    :root, [data-theme="light"] {
+      --itm-color-canvas: #E9E6DF;
+      --itm-color-surface: #D4D0C6;
+      --itm-color-text: #2E3432;
+      --itm-color-muted: #535950;
+      --itm-color-accent-text: #73502F;
+      --itm-color-border: #706F65;
+      --itm-color-divider: #ACA99E;
+      --itm-color-selected: #2E3432;
+      --itm-color-on-selected: #E9E6DF;
+      --font-sans: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "Consolas", "SFMono-Regular", "Liberation Mono", monospace;
+    }
+    [data-theme="dark"] {
+      --itm-color-canvas: #151714;
+      --itm-color-surface: #242722;
+      --itm-color-text: #DCD6C5;
+      --itm-color-muted: #ABA999;
+      --itm-color-accent-text: #C99A56;
+      --itm-color-border: #7C8074;
+      --itm-color-divider: #4D5147;
+      --itm-color-selected: #DCD6C5;
+      --itm-color-on-selected: #151714;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--itm-color-canvas);
+      color: var(--itm-color-text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .page {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 40px 36px;
+    }
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--itm-color-border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      color: var(--itm-color-muted);
+    }
+    .masthead-right {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .spread {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 44px;
+      padding-top: 28px;
+      align-items: start;
+    }
+    .plate-col figure {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .engine-plate {
+      width: 100%;
+      max-width: 760px;
+      border: 1px solid var(--itm-color-divider);
+      background: var(--itm-color-canvas);
+      overflow: hidden;
+    }
+    #core-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .plate-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid var(--itm-color-divider);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--itm-color-muted);
+    }
+    .ledger-col {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--itm-color-accent-text);
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: 52px;
+      font-weight: 600;
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+    }
+    .lead {
+      margin-top: 10px;
+      color: var(--itm-color-muted);
+      max-width: 44ch;
+    }
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--itm-color-divider);
+    }
+    .kpi-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--itm-color-muted);
+      margin-bottom: 4px;
+    }
+    .kpi-num {
+      font-family: var(--font-mono);
+      font-size: 36px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+    }
+    .kpi-note {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--itm-color-muted);
+      margin-top: 4px;
+    }
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .ledger-table th {
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--itm-color-muted);
+      padding: 6px 0;
+      border-bottom: 1px solid var(--itm-color-border);
+      font-weight: 500;
+    }
+    .ledger-table td {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--itm-color-divider);
+      font-variant-numeric: tabular-nums;
+    }
+    .ledger-table td.num, .ledger-table th.num {
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+    .trace-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .trace-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--itm-color-muted);
+    }
+    svg.trace {
+      width: 100%;
+      height: 108px;
+      display: block;
+      border-top: 1px solid var(--itm-color-divider);
+      border-bottom: 1px solid var(--itm-color-divider);
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--itm-color-text);
+      border: 1px solid var(--itm-color-border);
+      padding: 6px 12px;
+      cursor: pointer;
+      border-radius: 0;
+    }
+    button:hover { background: var(--itm-color-surface); }
+    button.active, button[aria-pressed="true"] {
+      background: var(--itm-color-selected);
+      color: var(--itm-color-on-selected);
+      border-color: var(--itm-color-selected);
+    }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--itm-color-accent-text);
+      outline-offset: 2px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--itm-color-accent-text);
+      cursor: pointer;
+    }
+    @media (max-width: 1024px) {
+      .spread { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <span>КНИТУ · ИСУИР · КУРСОВОЙ ПРОЕКТ МО · ПРОТОКОЛ ОБУЧЕНИЯ</span>
+      <div class="masthead-right">
+        <span>СИМУЛЯЦИЯ (ДО ЗАПУСКА CP-2)</span>
+        <button type="button" id="btn-theme">Тёмная тема</button>
+      </div>
+    </header>
+
+    <main class="spread">
+      <section class="plate-col">
+        <figure>
+          <div class="engine-plate">
+            <canvas id="core-canvas" role="img"
+              aria-label="Печатное растровое ядро Genesis в режиме Halftone, кристаллизующееся по мере роста mAP@50"></canvas>
+          </div>
+          <figcaption class="plate-footer">
+            <span id="plate-caption">Рис. 1 — Genesis Core · Halftone (30 Гц) · эпоха 28/50</span>
+            <div class="btn-row">
+              <button type="button" data-mode="halftone" class="active">Halftone</button>
+              <button type="button" data-mode="tiles">Grey Tiles</button>
+              <button type="button" id="btn-pause" aria-pressed="false">Пауза</button>
+            </div>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="ledger-col">
+        <div>
+          <div class="kicker">Вариант B · Print Halftone Core · CP-2</div>
+          <h1>YOLO26n-PII</h1>
+          <p class="lead" id="phase-desc">
+            Трансферное обучение детектора персональных данных (152-ФЗ) на объединённом датасете из 4 065 кадров.
+          </p>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="kpi-pair">
+          <div>
+            <div class="kpi-label">mAP@50 (val · sim)</div>
+            <div class="kpi-num" id="b-map50">0.842</div>
+            <div class="kpi-note" id="b-map95">mAP@50-95: 0.562</div>
+          </div>
+          <div>
+            <div class="kpi-label">Total Loss (batch)</div>
+            <div class="kpi-num" id="b-loss">1.142</div>
+            <div class="kpi-note" id="b-lr">LR: 0.0044 · batch 094/191</div>
+          </div>
+        </div>
+
+        <table class="ledger-table" aria-label="Сводка по классам и оборудованию">
+          <thead>
+            <tr>
+              <th>Сущность / Класс</th>
+              <th class="num">Экземпляры</th>
+              <th class="num">mAP@50 (sim)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>0 · face (WIDER + pseudo)</td>
+              <td class="num">8 355</td>
+              <td class="num" id="b-face">0.824</td>
+            </tr>
+            <tr>
+              <td>1 · license_plate (РФ + общий)</td>
+              <td class="num">2 283</td>
+              <td class="num" id="b-plate">0.861</td>
+            </tr>
+            <tr>
+              <td>Разбиение train / val / test</td>
+              <td class="num">3 049 / 610 / 406</td>
+              <td class="num" id="b-epoch">ep 28/50</td>
+            </tr>
+            <tr>
+              <td>RTX 4070 (12 GB VRAM)</td>
+              <td class="num" id="b-gpu">62°C · 152 W</td>
+              <td class="num" id="b-vram">4.6 GB</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="trace-wrap">
+          <div class="trace-head">
+            <span>СХОДИМОСТЬ (ЭПОХА 1 → 50)</span>
+            <span>— mAP@50 &nbsp;&nbsp; ··· Loss</span>
+          </div>
+          <svg class="trace" id="trace-svg" viewBox="0 0 480 108" preserveAspectRatio="none"></svg>
+        </div>
+
+        <div class="controls">
+          <div class="trace-head">
+            <span>Симуляция прогресса обучения</span>
+            <button type="button" id="btn-auto" aria-pressed="true" style="padding:2px 8px;">Авто: ВКЛ</button>
+          </div>
+          <input id="epoch-slider" type="range" min="1" max="50" step="0.1" value="28" aria-label="Эпоха обучения" />
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { mountEngine } from './engine/mount.mjs';
+    import { simulateMetrics, createGenesisCoreSource } from './sculpture_sim.mjs';
+
+    const params = new URLSearchParams(location.search);
+    let epochFloat = parseFloat(params.get('epoch') || '28');
+    let autoplay = params.get('static') !== '1';
+    let currentMode = params.get('mode') || 'halftone';
+    let paused = false;
+
+    const root = document.documentElement;
+    if (params.get('theme') === 'dark') root.setAttribute('data-theme', 'dark');
+
+    const canvas = document.getElementById('core-canvas');
+    const slider = document.getElementById('epoch-slider');
+    const btnPause = document.getElementById('btn-pause');
+    const btnAuto = document.getElementById('btn-auto');
+    const btnTheme = document.getElementById('btn-theme');
+    const traceSvg = document.getElementById('trace-svg');
+
+    slider.value = String(epochFloat);
+    btnAuto.setAttribute('aria-pressed', String(autoplay));
+    btnAuto.textContent = autoplay ? 'Авто: ВКЛ' : 'Авто: ВЫКЛ';
+
+    const drawSource = createGenesisCoreSource();
+    let metrics = simulateMetrics(epochFloat);
+
+    function renderTrace(currentEp) {
+      const style = getComputedStyle(root);
+      const ink = style.getPropertyValue('--itm-color-text').trim();
+      const accent = style.getPropertyValue('--itm-color-accent-text').trim();
+      const divider = style.getPropertyValue('--itm-color-divider').trim();
+      const ptsMap = [];
+      const ptsLoss = [];
+      const steps = Math.max(2, Math.floor(currentEp));
+      for (let i = 1; i <= steps; i++) {
+        const m = simulateMetrics(i);
+        const x = ((i - 1) / 49) * 476 + 2;
+        const yMap = 100 - m.map50 * 90;
+        const yLoss = 100 - Math.min(1, m.totalLoss / 4.3) * 90;
+        ptsMap.push(`${x.toFixed(1)},${yMap.toFixed(1)}`);
+        ptsLoss.push(`${x.toFixed(1)},${yLoss.toFixed(1)}`);
+      }
+      const curX = ((currentEp - 1) / 49) * 476 + 2;
+      traceSvg.innerHTML = `
+        <line x1="0" y1="54" x2="480" y2="54" stroke="${divider}" stroke-width="1" stroke-dasharray="3 4" />
+        <polyline fill="none" stroke="${accent}" stroke-width="1.6" stroke-dasharray="3 3" points="${ptsLoss.join(' ')}" />
+        <polyline fill="none" stroke="${ink}" stroke-width="2" points="${ptsMap.join(' ')}" />
+        <line x1="${curX.toFixed(1)}" y1="0" x2="${curX.toFixed(1)}" y2="108" stroke="${accent}" stroke-width="1" />
+      `;
+    }
+
+    function updateReadout(m) {
+      document.getElementById('b-map50').textContent = m.map50.toFixed(3);
+      document.getElementById('b-map95').textContent = `mAP@50-95: ${m.map5095.toFixed(3)}`;
+      document.getElementById('b-loss').textContent = m.totalLoss.toFixed(3);
+      document.getElementById('b-lr').textContent = `LR: ${m.lr.toFixed(4)} · batch ${String(m.batch).padStart(3, '0')}/191`;
+      document.getElementById('b-face').textContent = m.faceMap50.toFixed(3);
+      document.getElementById('b-plate').textContent = m.plateMap50.toFixed(3);
+      document.getElementById('b-epoch').textContent = `ep ${String(m.epoch).padStart(2, '0')}/50`;
+      document.getElementById('b-gpu').textContent = `${m.gpuTemp}°C · ${m.gpuWatts} W`;
+      document.getElementById('b-vram').textContent = `${m.vramGb.toFixed(1)} GB`;
+      document.getElementById('phase-desc').textContent = `Фаза: ${m.phase}.`;
+      document.getElementById('plate-caption').textContent =
+        `Рис. 1 — Genesis Core · ${currentMode === 'halftone' ? 'Halftone' : 'Grey Tiles'} (30 Гц) · эпоха ${m.epoch}/50`;
+      renderTrace(m.epochFloat);
+    }
+
+    let engine = null;
+    let lastTick = performance.now();
+
+    async function mountCurrent() {
+      if (engine) engine.destroy();
+      document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === currentMode));
+      engine = await mountEngine({
+        canvas,
+        mode: currentMode,
+        theme: root,
+        source: (ctxInfo) => {
+          const now = performance.now();
+          const dt = Math.min(0.1, (now - lastTick) / 1000);
+          lastTick = now;
+          if (autoplay && !paused) {
+            epochFloat += dt * 1.4;
+            if (epochFloat > 50) epochFloat = 1;
+            slider.value = epochFloat.toFixed(1);
+          }
+          metrics = simulateMetrics(epochFloat);
+          updateReadout(metrics);
+          return drawSource(ctxInfo, metrics);
+        },
+      });
+      if (paused) engine.pause(true);
+    }
+
+    slider.addEventListener('input', () => {
+      autoplay = false;
+      btnAuto.setAttribute('aria-pressed', 'false');
+      btnAuto.textContent = 'Авто: ВЫКЛ';
+      epochFloat = parseFloat(slider.value);
+      metrics = simulateMetrics(epochFloat);
+      updateReadout(metrics);
+      if (engine) engine.redraw();
+    });
+
+    btnAuto.addEventListener('click', () => {
+      autoplay = !autoplay;
+      btnAuto.setAttribute('aria-pressed', String(autoplay));
+      btnAuto.textContent = autoplay ? 'Авто: ВКЛ' : 'Авто: ВЫКЛ';
+      lastTick = performance.now();
+    });
+
+    btnPause.addEventListener('click', () => {
+      paused = !paused;
+      btnPause.setAttribute('aria-pressed', String(paused));
+      btnPause.textContent = paused ? 'Продолжить' : 'Пауза';
+      if (engine) engine.pause(paused);
+    });
+
+    btnTheme.addEventListener('click', () => {
+      const dark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', dark ? 'light' : 'dark');
+      btnTheme.textContent = dark ? 'Тёмная тема' : 'Светлая тема';
+      renderTrace(epochFloat);
+    });
+
+    document.querySelectorAll('[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentMode = btn.dataset.mode;
+        mountCurrent();
+      });
+    });
+
+    updateReadout(metrics);
+    await mountCurrent();
+    if (params.get('static') === '1') {
+      engine.seek(3.2, true);
+    }
+  </script>
+</body>
+</html>

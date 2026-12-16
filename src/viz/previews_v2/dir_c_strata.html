@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Вариант C — Stratified Strata (50 слоёв эпох · Графит + Лайм) · YOLO26n-PII</title>
+  <style>
+    /* Project-derived ITM Palette C: Signal Board Graphite + Ice Phosphor + Technical Lime (palette.md A) */
+    :root, [data-theme="dark"] {
+      --bg-canvas: #222526;
+      --bg-surface: #2A2E30;
+      --ink-primary: #ECEDE6;
+      --ink-muted: #B6CBC0;
+      --accent-lime: #D7F23A;    /* Active epoch layer / priority signal */
+      --accent-ice: #8CC4D6;     /* Crystallized strata body */
+      --accent-coral: #F07B56;   /* Early loss elevation */
+      --border-strong: #76887E;
+      --divider: #3E4644;
+      --sel-bg: #D7F23A;
+      --sel-fg: #1C201E;
+      --font-sans: "Segoe UI", "Inter", system-ui, sans-serif;
+      --font-mono: "Consolas", "SFMono-Regular", monospace;
+    }
+    [data-theme="light"] {
+      --bg-canvas: #E4E8E6;
+      --bg-surface: #D5DDD9;
+      --ink-primary: #1E2422;
+      --ink-muted: #4A5752;
+      --accent-lime: #5A7008;
+      --accent-ice: #2A6378;
+      --accent-coral: #B84220;
+      --border-strong: #6A7872;
+      --divider: #B2BEB8;
+      --sel-bg: #1E2422;
+      --sel-fg: #E4E8E6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+    .frame {
+      max-width: 1440px;
+      height: 100vh;
+      min-height: 820px;
+      margin: 0 auto;
+      padding: 16px 32px 20px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 12px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--divider);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .tb-left { display: flex; align-items: center; gap: 14px; }
+    .tb-title { font-family: var(--font-sans); font-size: 15px; font-weight: 600; }
+    .signal-tag {
+      background: var(--sel-bg);
+      color: var(--sel-fg);
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+    .tb-right { display: flex; gap: 12px; align-items: center; color: var(--ink-muted); }
+
+    /* Hero 3D Strata Arena (~78% of screen, strict vertical & horizontal margin) */
+    .strata-arena {
+      position: relative;
+      border: 1px solid var(--divider);
+      background: #1B1E1F;
+      overflow: hidden;
+      min-height: 520px;
+    }
+    [data-theme="light"] .strata-arena { background: var(--bg-surface); }
+    #strata { display: block; width: 100%; height: 100%; }
+
+    .overlay-left {
+      position: absolute;
+      top: 18px;
+      left: 22px;
+      pointer-events: none;
+    }
+    .overlay-left .k { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); letter-spacing: 0.08em; text-transform: uppercase; }
+    .overlay-left .giant {
+      font-family: var(--font-mono);
+      font-size: 64px;
+      font-weight: 600;
+      line-height: 0.98;
+      color: var(--accent-lime);
+      font-variant-numeric: tabular-nums;
+      margin-top: 4px;
+    }
+    .overlay-left .sub { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); margin-top: 4px; }
+
+    .overlay-right {
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      pointer-events: none;
+      line-height: 1.6;
+    }
+    .overlay-right strong { color: var(--ink-primary); }
+
+    .overlay-bottom {
+      position: absolute;
+      bottom: 14px;
+      left: 22px;
+      right: 22px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .footer-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid var(--divider);
+    }
+    .slider-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .slider-meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
+    input[type="range"] { width: 100%; accent-color: var(--accent-lime); cursor: pointer; }
+    .btn-row { display: flex; gap: 8px; }
+    button {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: transparent;
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+      padding: 6px 12px;
+      cursor: pointer;
+      border-radius: 0;
+    }
+    button:hover { background: var(--bg-surface); }
+    button[aria-pressed="true"] {
+      background: var(--sel-bg);
+      color: var(--sel-fg);
+      border-color: var(--sel-bg);
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <header class="topbar">
+      <div class="tb-left">
+        <span class="tb-title">C · Stratified Strata — 50 слоёв-эпох обучения</span>
+        <span class="signal-tag">1 СЛОЙ = 1 РЕАЛЬНАЯ ЭПОХА YOLO26n-PII</span>
+      </div>
+      <div class="tb-right">
+        <span>НИЗ: ЭПОХА 01 · ВЕРХ: ЭПОХА 50</span>
+        <button type="button" id="btn-theme">Светлая тема</button>
+      </div>
+    </header>
+
+    <main class="strata-arena">
+      <canvas id="strata" role="img"
+        aria-label="3D-скульптура из 50 горизонтальных слоёв: каждый слой соответствует реальной эпохе обучения YOLO26n-PII, расширяясь с ростом mAP и сглаживаясь со спадом Loss"></canvas>
+
+      <div class="overlay-left">
+        <div class="k">СЛОЙ / ЭПОХА (REAL CP-2)</div>
+        <div class="giant" id="c-ep">50</div>
+        <div class="sub" id="c-map">mAP@50: 0.909 · mAP@50-95: 0.597</div>
+      </div>
+
+      <div class="overlay-right">
+        <div>VAL LOSS: <strong id="c-loss">1.924</strong></div>
+        <div>PRECISION: <strong id="c-prec">0.949</strong></div>
+        <div>RECALL: <strong id="c-rec">0.854</strong></div>
+        <div>LR: <strong id="c-lr">0.00002</strong></div>
+      </div>
+
+      <div class="overlay-bottom">
+        <span id="c-phase">Скульптура нарастает снизу вверх: радиус кольца = mAP@50-95, гладкость контура = снижение Loss</span>
+        <span>TEST SET: mAP@50 = 0.9271 · F1 = 0.9112</span>
+      </div>
+    </main>
+
+    <footer class="footer-bar">
+      <div class="slider-wrap">
+        <div class="slider-meta">
+          <span>Слой 01 (предобученная база, mAP50-95: 0.397)</span>
+          <span>Слой 50 (финальный венец, mAP50-95: 0.597)</span>
+        </div>
+        <input id="slider" type="range" min="1" max="50" step="0.1" value="50" aria-label="Слой-эпоха" />
+      </div>
+      <div class="btn-row">
+        <button type="button" id="btn-play" aria-pressed="true">Воспр.</button>
+        <button type="button" id="btn-pause" aria-pressed="false">Пауза</button>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { loadRealTelemetry, sampleEpoch } from './real_telemetry.mjs';
+
+    const params = new URLSearchParams(location.search);
+    const epochs = await loadRealTelemetry();
+    let epochFloat = parseFloat(params.get('epoch') || '50');
+    let playing = params.get('static') !== '1';
+    let paused = false;
+
+    const root = document.documentElement;
+    if (params.get('theme') === 'light') root.setAttribute('data-theme', 'light');
+
+    const canvas = document.getElementById('strata');
+    const ctx = canvas.getContext('2d');
+    const slider = document.getElementById('slider');
+    const btnPlay = document.getElementById('btn-play');
+    const btnPause = document.getElementById('btn-pause');
+    const btnTheme = document.getElementById('btn-theme');
+
+    slider.value = String(epochFloat);
+    btnPlay.setAttribute('aria-pressed', String(playing));
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    let angle = 0.55;
+    let lastTime = performance.now();
+
+    function render(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (playing && !paused) {
+        epochFloat += dt * 2.4;
+        if (epochFloat > 50) epochFloat = 50;
+        slider.value = epochFloat.toFixed(1);
+      }
+
+      const cur = sampleEpoch(epochs, epochFloat);
+      if (!paused) angle += dt * (cur.done ? 0.08 : 0.22);
+
+      const style = getComputedStyle(root);
+      const dark = root.getAttribute('data-theme') !== 'light';
+      const bg = dark ? '#1B1E1F' : style.getPropertyValue('--bg-surface').trim();
+      const ice = style.getPropertyValue('--accent-ice').trim();
+      const lime = style.getPropertyValue('--accent-lime').trim();
+      const coral = style.getPropertyValue('--accent-coral').trim();
+      const divCol = style.getPropertyValue('--divider').trim();
+      const ink = style.getPropertyValue('--ink-primary').trim();
+
+      const W = canvas.clientWidth, H = canvas.clientHeight;
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Strict bounding box with generous 16% vertical & horizontal margins -> ZERO clipping!
+      const cx = W * 0.5;
+      const topY = H * 0.17;
+      const botY = H * 0.83;
+      const stackH = botY - topY;
+      const maxRadiusX = Math.min(W * 0.26, stackH * 0.62);
+      const tiltY = 0.34; // Clean isometric ellipse ratio
+
+      // Vertical spine guide axis (50 ticks)
+      ctx.strokeStyle = divCol;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 4]);
+      ctx.beginPath();
+      ctx.moveTo(cx, topY - 14);
+      ctx.lineTo(cx, botY + 14);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw each realized epoch layer from bottom (Epoch 1) to current top (Epoch N)
+      const activeCount = Math.floor(epochFloat);
+      const ptsPerRing = 96;
+
+      for (let i = 0; i < activeCount; i++) {
+        const ep = epochs[i];
+        const frac = i / 49; // 0..1 bottom to top
+        const yCenter = botY - frac * stackH;
+        const isTop = i === activeCount - 1;
+
+        // Radius encodes REAL mAP@50-95 (grows wider as model acquires richer localization & classification!)
+        const k = Math.max(0, Math.min(1, (ep.map50_95 - 0.36) / 0.25));
+        const baseR = maxRadiusX * (0.44 + 0.54 * k);
+
+        // Harmonic contour irregularity encodes REAL val_cls_loss (early epochs jagged -> late epochs smooth!)
+        const lossFactor = Math.max(0, Math.min(1, (ep.val_cls_loss - 0.60) / 2.2));
+        // Two structural lobes on the ring encode Precision & Recall ridges
+        const precLobe = (ep.precision - 0.80) * 0.45;
+        const recLobe = (ep.recall - 0.70) * 0.45;
+
+        const pts = [];
+        for (let j = 0; j <= ptsPerRing; j++) {
+          const theta = (j / ptsPerRing) * Math.PI * 2;
+          const a = theta + angle + frac * 0.35; // gentle helical twist
+          const jag = lossFactor * 0.14 * Math.sin(theta * 7 + i * 0.9) + lossFactor * 0.08 * Math.cos(theta * 11 - i);
+          const ridge = 0.09 * (precLobe * Math.cos(theta * 2) + recLobe * Math.sin(theta * 3));
+          const r = baseR * (1 + jag + ridge);
+          const x = cx + Math.cos(a) * r;
+          const y = yCenter + Math.sin(a) * r * tiltY;
+          pts.push([x, y]);
+        }
+
+        // Subtle translucent disc body for crisp 3D depth occlusion (hides rear segments behind upper layers!)
+        ctx.fillStyle = dark ? 'rgba(27,30,31,0.58)' : 'rgba(213,221,217,0.62)';
+        ctx.beginPath();
+        pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+        ctx.closePath();
+        ctx.fill();
+
+        // Layer rim stroke: early loss-heavy layers tinted coral -> crystallized layers ice blue -> current crown lime!
+        if (isTop) {
+          ctx.strokeStyle = lime;
+          ctx.lineWidth = 2.4;
+          ctx.globalAlpha = 1.0;
+        } else if (i < 6) {
+          ctx.strokeStyle = coral;
+          ctx.lineWidth = 1.25;
+          ctx.globalAlpha = 0.72;
+        } else {
+          ctx.strokeStyle = ice;
+          ctx.lineWidth = (i % 10 === 9) ? 1.65 : 1.05;
+          ctx.globalAlpha = 0.35 + 0.55 * (i / Math.max(1, activeCount));
+        }
+
+        ctx.beginPath();
+        pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+        ctx.closePath();
+        ctx.stroke();
+
+        // Milestone epoch tick labels every 10 epochs (100% readable engineering readout!)
+        if (i === 0 || (i + 1) % 10 === 0 || isTop) {
+          ctx.globalAlpha = isTop ? 1.0 : 0.72;
+          ctx.fillStyle = isTop ? lime : ink;
+          ctx.font = '11px Consolas, monospace';
+          const labelX = cx + baseR + 18;
+          ctx.beginPath();
+          ctx.strokeStyle = isTop ? lime : divCol;
+          ctx.lineWidth = 1;
+          ctx.moveTo(cx + baseR + 4, yCenter);
+          ctx.lineTo(labelX - 4, yCenter);
+          ctx.stroke();
+          ctx.fillText(`EP ${String(ep.epoch).padStart(2,'0')} · mAP ${ep.map50.toFixed(3)}`, labelX, yCenter + 4);
+        }
+      }
+      ctx.globalAlpha = 1.0;
+
+      // Update real CP-2 HUD
+      document.getElementById('c-ep').textContent = String(cur.epoch).padStart(2, '0');
+      document.getElementById('c-map').textContent = `mAP@50: ${cur.map50.toFixed(3)} · mAP@50-95: ${cur.map50_95.toFixed(3)}`;
+      document.getElementById('c-loss').textContent = cur.valTotal.toFixed(3);
+      document.getElementById('c-prec').textContent = cur.precision.toFixed(3);
+      document.getElementById('c-rec').textContent = cur.recall.toFixed(3);
+      document.getElementById('c-lr').textContent = cur.lr.toFixed(5);
+
+      requestAnimationFrame(render);
+    }
+
+    slider.addEventListener('input', () => {
+      playing = false;
+      btnPlay.setAttribute('aria-pressed', 'false');
+      epochFloat = parseFloat(slider.value);
+    });
+    btnPlay.addEventListener('click', () => {
+      if (epochFloat >= 49.9) epochFloat = 1;
+      playing = !playing;
+      paused = false;
+      btnPlay.setAttribute('aria-pressed', String(playing));
+      btnPause.setAttribute('aria-pressed', 'false');
+    });
+    btnPause.addEventListener('click', () => {
+      paused = !paused;
+      btnPause.setAttribute('aria-pressed', String(paused));
+    });
+    btnTheme.addEventListener('click', () => {
+      const dark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', dark ? 'light' : 'dark');
+      btnTheme.textContent = dark ? 'Тёмная тема' : 'Светлая тема';
+    });
+
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>

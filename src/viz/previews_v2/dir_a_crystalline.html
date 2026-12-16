@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Вариант A — Crystalline Lattice (Бетон + Киноварь) · YOLO26n-PII</title>
+  <style>
+    /* Project-derived ITM Palette A: Architectural Concrete & Safety Vermilion (zero beige/amber!) */
+    :root, [data-theme="light"] {
+      --bg-canvas: #DFE3E5;
+      --bg-surface: #D0D6DA;
+      --ink-primary: #181C20;
+      --ink-muted: #4A545C;
+      --accent-vermilion: #B83A1A; /* AA-safe text vermilion on #DFE3E5 */
+      --accent-seed: #D94E2A;      /* Signal vermilion for geometry */
+      --accent-steel: #275B78;     /* Secondary knowledge cluster (license_plate) */
+      --border-strong: #68737C;
+      --divider: #AEB7BE;
+      --sel-bg: #181C20;
+      --sel-fg: #DFE3E5;
+      --font-sans: "Segoe UI", "Inter", system-ui, sans-serif;
+      --font-mono: "Consolas", "SFMono-Regular", monospace;
+    }
+    [data-theme="dark"] {
+      --bg-canvas: #191D21;
+      --bg-surface: #22282E;
+      --ink-primary: #E6ECEF;
+      --ink-muted: #98A5AE;
+      --accent-vermilion: #F27552;
+      --accent-seed: #E8623E;
+      --accent-steel: #6CB2D4;
+      --border-strong: #64717B;
+      --divider: #353E46;
+      --sel-bg: #E6ECEF;
+      --sel-fg: #191D21;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+    .layout {
+      max-width: 1440px;
+      height: 100vh;
+      min-height: 820px;
+      margin: 0 auto;
+      padding: 16px 32px 20px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 12px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .title-sm { font-family: var(--font-sans); font-size: 15px; font-weight: 600; letter-spacing: 0.01em; }
+    .pill {
+      border: 1px solid var(--accent-vermilion);
+      color: var(--accent-vermilion);
+      padding: 2px 8px;
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 12px; color: var(--ink-muted); }
+
+    /* Dominant Sculpture Arena (~76% of screen height, guaranteed zero clipping) */
+    .arena {
+      position: relative;
+      border: 1px solid var(--divider);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 520px;
+    }
+    #sculpture {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .arena-corner-tl {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+    .arena-corner-tl strong { display: block; color: var(--ink-primary); font-size: 12px; margin-bottom: 2px; }
+    .arena-corner-tr {
+      position: absolute;
+      top: 14px;
+      right: 18px;
+      display: flex;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+    .swatch { display: inline-block; width: 9px; height: 9px; margin-right: 5px; vertical-align: -1px; }
+    .arena-corner-bl {
+      position: absolute;
+      bottom: 12px;
+      left: 18px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-primary);
+      pointer-events: none;
+    }
+
+    /* Slim bottom instrument strip */
+    .dock {
+      border-top: 1px solid var(--border-strong);
+      padding-top: 14px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.9fr 0.9fr 0.9fr 1.65fr;
+      gap: 20px;
+      align-items: end;
+    }
+    .kpi-big .lbl { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .kpi-big .num {
+      font-size: 56px;
+      font-weight: 600;
+      line-height: 0.96;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+      margin-top: 3px;
+    }
+    .kpi-big .sub { font-family: var(--font-mono); font-size: 11px; color: var(--accent-vermilion); margin-top: 4px; }
+    .kpi .lbl { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+    .kpi .num { font-family: var(--font-mono); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .kpi .sub { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); margin-top: 3px; }
+    .scrubber { display: flex; flex-direction: column; gap: 8px; }
+    .scrub-row { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
+    .btn-grp { display: flex; gap: 6px; }
+    button {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: transparent;
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+      padding: 5px 10px;
+      cursor: pointer;
+      border-radius: 0;
+    }
+    button:hover { background: var(--bg-surface); }
+    button[aria-pressed="true"] {
+      background: var(--sel-bg);
+      color: var(--sel-fg);
+      border-color: var(--sel-bg);
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent-seed); cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="title-sm">A · Crystalline Lattice — Рост знаний YOLO26n-PII</span>
+        <span class="pill">РЕАЛЬНЫЕ ДАННЫЕ CP-2 (50 ЭПОХ)</span>
+      </div>
+      <div class="topbar-right">
+        <span>TEST mAP@50: 0.9271 · 5.44 MB</span>
+        <button type="button" id="btn-theme">Тёмная тема</button>
+      </div>
+    </header>
+
+    <main class="arena">
+      <canvas id="sculpture" role="img"
+        aria-label="Архитектурная 3D-скульптура Crystalline Lattice: от базового ядра предобученной сети к выращенным кристаллам знаний"></canvas>
+      <div class="arena-corner-tl">
+        <strong>МОДЕЛЬ РОСТА: ПРЕДОБУЧЕННОЕ ЯДРО → ПРИЗМЫ ЗНАНИЙ</strong>
+        <span>Центр: базовые веса COCO · Наросты: дообученные признаки ПДн</span>
+      </div>
+      <div class="arena-corner-tr">
+        <span><i class="swatch" style="background:var(--ink-primary)"></i>Базовое ядро</span>
+        <span><i class="swatch" style="background:var(--accent-seed)"></i>Признаки face</span>
+        <span><i class="swatch" style="background:var(--accent-steel)"></i>Признаки plate</span>
+      </div>
+      <div class="arena-corner-bl" id="phase-lbl">Фаза: —</div>
+    </main>
+
+    <section class="dock">
+      <div class="kpi-big">
+        <div class="lbl">mAP@50 (val · real)</div>
+        <div class="num" id="v-map50">0.000</div>
+        <div class="sub" id="v-map95">mAP@50-95: 0.000</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Наращено модулей</div>
+        <div class="num" id="v-modules">0 / 26</div>
+        <div class="sub" id="v-gain">индекс роста: 0%</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Val Loss (box / cls)</div>
+        <div class="num" id="v-loss">0.000</div>
+        <div class="sub" id="v-loss-d">box 0.00 · cls 0.00</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Эпоха / P · R</div>
+        <div class="num" id="v-ep">01 / 50</div>
+        <div class="sub" id="v-pr">P 0.000 · R 0.000</div>
+      </div>
+      <div class="scrubber">
+        <div class="scrub-row">
+          <span>ПРОГРЕСС ОБУЧЕНИЯ (ЭПОХА 1 → 50)</span>
+          <div class="btn-grp">
+            <button type="button" id="btn-play" aria-pressed="true">Воспр.</button>
+            <button type="button" id="btn-pause" aria-pressed="false">Пауза</button>
+          </div>
+        </div>
+        <input id="slider" type="range" min="1" max="50" step="0.1" value="50" aria-label="Эпоха" />
+        <div class="scrub-row">
+          <span>Ep 01 · базовое ядро</span>
+          <span>Ep 50 · полная решётка знаний</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { loadRealTelemetry, sampleEpoch } from './real_telemetry.mjs';
+
+    const params = new URLSearchParams(location.search);
+    const epochs = await loadRealTelemetry();
+    let epochFloat = parseFloat(params.get('epoch') || '50');
+    let playing = params.get('static') !== '1';
+    let paused = false;
+
+    const root = document.documentElement;
+    if (params.get('theme') === 'dark') root.setAttribute('data-theme', 'dark');
+
+    const canvas = document.getElementById('sculpture');
+    const ctx = canvas.getContext('2d');
+    const slider = document.getElementById('slider');
+    const btnPlay = document.getElementById('btn-play');
+    const btnPause = document.getElementById('btn-pause');
+    const btnTheme = document.getElementById('btn-theme');
+
+    slider.value = String(epochFloat);
+    btnPlay.setAttribute('aria-pressed', String(playing));
+
+    // Deterministic growth directions: 6 primary axes + 12 edge axes + 8 diagonal axes = 26 crystal prisms
+    // Strictly bounded within unit sphere radius <= 1.0 -> GUARANTEED zero clipping!
+    const CRYSTAL_DEFS = [];
+    const dirs = [
+      // 6 primary cardinal directions (first to grow: epochs 2..15)
+      [1,0,0],[ -1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1],
+      // 12 edge directions (second wave: epochs 14..34)
+      [1,1,0],[-1,1,0],[1,-1,0],[-1,-1,0],
+      [1,0,1],[-1,0,1],[1,0,-1],[-1,0,-1],
+      [0,1,1],[0,-1,1],[0,1,-1],[0,-1,-1],
+      // 8 corner octants (final fine-tuning facets: epochs 30..48)
+      [1,1,1],[-1,1,1],[1,-1,1],[-1,-1,1],
+      [1,1,-1],[-1,1,-1],[1,-1,-1],[-1,-1,-1],
+    ];
+    dirs.forEach((d, idx) => {
+      const len = Math.hypot(d[0], d[1], d[2]);
+      const n = [d[0]/len, d[1]/len, d[2]/len];
+      const tier = idx < 6 ? 0 : (idx < 18 ? 1 : 2);
+      const startProgress = tier === 0 ? 0.03 + (idx * 0.035) : (tier === 1 ? 0.24 + ((idx - 6) * 0.035) : 0.62 + ((idx - 18) * 0.04));
+      // Alternate class assignment (face = vermilion, license_plate = steel blue)
+      const kind = idx % 2 === 0 ? 'face' : 'plate';
+      const maxReach = tier === 0 ? 0.94 : (tier === 1 ? 0.84 : 0.72);
+      const halfW = tier === 0 ? 0.145 : (tier === 1 ? 0.105 : 0.08);
+      CRYSTAL_DEFS.push({ n, tier, startProgress, kind, maxReach, halfW });
+    });
+
+    function cross(a, b) { return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+    function dot(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+    function norm(v) { const l = Math.hypot(v[0],v[1],v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; }
+
+    function buildPrism(dir, rStart, rEnd, halfW, kind, isCore=false) {
+      // Orthonormal basis around dir
+      const up = Math.abs(dir[1]) < 0.9 ? [0,1,0] : [1,0,0];
+      const u = norm(cross(up, dir));
+      const v = norm(cross(dir, u));
+
+      // 4-sided beveled crystal prism (base quad + top slightly tapered quad)
+      const taper = isCore ? 1.0 : 0.72;
+      const basePts = [], topPts = [];
+      for (let i = 0; i < 4; i++) {
+        const ang = (i * Math.PI / 2) + Math.PI / 4;
+        const cu = Math.cos(ang), sv = Math.sin(ang);
+        basePts.push([
+          dir[0]*rStart + (u[0]*cu + v[0]*sv)*halfW,
+          dir[1]*rStart + (u[1]*cu + v[1]*sv)*halfW,
+          dir[2]*rStart + (u[2]*cu + v[2]*sv)*halfW,
+        ]);
+        topPts.push([
+          dir[0]*rEnd + (u[0]*cu + v[0]*sv)*halfW*taper,
+          dir[1]*rEnd + (u[1]*cu + v[1]*sv)*halfW*taper,
+          dir[2]*rEnd + (u[2]*cu + v[2]*sv)*halfW*taper,
+        ]);
+      }
+
+      const faces = [
+        [topPts[0], topPts[1], topPts[2], topPts[3]],
+        [basePts[3], basePts[2], basePts[1], basePts[0]],
+        [basePts[0], basePts[1], topPts[1], topPts[0]],
+        [basePts[1], basePts[2], topPts[2], topPts[1]],
+        [basePts[2], basePts[3], topPts[3], topPts[2]],
+        [basePts[3], basePts[0], topPts[0], topPts[3]],
+      ];
+      return faces.map(pts => ({ pts, kind, isCore }));
+    }
+
+    function buildCoreOctahedron(r) {
+      const v = [[r,0,0],[-r,0,0],[0,r,0],[0,-r,0],[0,0,r],[0,0,-r]];
+      const tris = [
+        [0,2,4],[2,1,4],[1,3,4],[3,0,4],
+        [2,0,5],[1,2,5],[3,1,5],[0,3,5],
+      ];
+      return tris.map(t => ({ pts: [v[t[0]], v[t[1]], v[t[2]]], kind: 'core', isCore: true }));
+    }
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    let angle = 0.62;
+    let lastTime = performance.now();
+
+    function hexToRgb(hex) {
+      const h = hex.replace('#', '');
+      return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+    }
+    function shadeHex(hex, factor, bgHex) {
+      const c = hexToRgb(hex), b = hexToRgb(bgHex);
+      // Blend cleanly toward light/dark without neon oversaturation
+      const r = Math.round(b[0] * (1 - factor) + c[0] * factor);
+      const g = Math.round(b[1] * (1 - factor) + c[1] * factor);
+      const bl = Math.round(b[2] * (1 - factor) + c[2] * factor);
+      return `rgb(${r},${g},${bl})`;
+    }
+
+    function render(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (playing && !paused) {
+        epochFloat += dt * 2.2;
+        if (epochFloat > 50) epochFloat = 50;
+        slider.value = epochFloat.toFixed(1);
+      }
+
+      const m = sampleEpoch(epochs, epochFloat);
+      if (!paused) {
+        // Gentle architectural turntable rotation that gracefully slows as LR decays
+        const speed = m.done ? 0.08 : (0.14 + 0.28 * (1 - m.progress));
+        angle += dt * speed;
+      }
+
+      const style = getComputedStyle(root);
+      const bgSurf = style.getPropertyValue('--bg-surface').trim();
+      const ink = style.getPropertyValue('--ink-primary').trim();
+      const muted = style.getPropertyValue('--ink-muted').trim();
+      const divCol = style.getPropertyValue('--divider').trim();
+      const colFace = style.getPropertyValue('--accent-seed').trim();
+      const colPlate = style.getPropertyValue('--accent-steel').trim();
+
+      const W = canvas.clientWidth;
+      const H = canvas.clientHeight;
+      ctx.fillStyle = bgSurf;
+      ctx.fillRect(0, 0, W, H);
+
+      const cx = W * 0.5;
+      const cy = H * 0.5;
+      // Strict 18% margin around full unit sphere -> GUARANTEED zero clipping!
+      const radiusPx = Math.min(W, H) * 0.38;
+
+      // Subtle architectural blueprint reference circle + crosshairs
+      ctx.strokeStyle = divCol;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 5]);
+      ctx.beginPath(); ctx.arc(cx, cy, radiusPx * 1.04, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, radiusPx * 0.42, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(cx - radiusPx * 1.16, cy); ctx.lineTo(cx - radiusPx * 1.06, cy);
+      ctx.moveTo(cx + radiusPx * 1.06, cy); ctx.lineTo(cx + radiusPx * 1.16, cy);
+      ctx.moveTo(cx, cy - radiusPx * 1.16); ctx.lineTo(cx, cy - radiusPx * 1.06);
+      ctx.moveTo(cx, cy + radiusPx * 1.06); ctx.lineTo(cx, cy + radiusPx * 1.16);
+      ctx.stroke();
+
+      // Collect 3D faces: pretrained base core + grown knowledge crystals
+      const allFaces = [...buildCoreOctahedron(0.36)];
+      const growthSignal = 0.45 * m.progress + 0.55 * m.knowledge;
+      let activeModules = 0;
+
+      for (const c of CRYSTAL_DEFS) {
+        const localT = Math.max(0, Math.min(1, (growthSignal - c.startProgress) / 0.16));
+        if (localT <= 0.01) continue;
+        // Smooth ease-out cubic growth
+        const eased = 1 - Math.pow(1 - localT, 3);
+        if (eased > 0.25) activeModules++;
+        const rStart = 0.24;
+        const rEnd = rStart + (c.maxReach - rStart) * eased;
+        allFaces.push(...buildPrism(c.n, rStart, rEnd, c.halfW * (0.6 + 0.4 * eased), c.kind));
+      }
+
+      // 3D rotation & orthographic architectural projection
+      const rotY = angle;
+      const rotX = 0.46;
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+      const lightDir = norm([-0.55, -0.62, 0.56]);
+
+      function rotPt(p) {
+        const x1 = p[0] * cosY - p[2] * sinY;
+        const z1 = p[0] * sinY + p[2] * cosY;
+        const y2 = p[1] * cosX - z1 * sinX;
+        const z2 = p[1] * sinX + z1 * cosX;
+        return [x1, y2, z2];
+      }
+
+      const projected = [];
+      for (const f of allFaces) {
+        const rpts = f.pts.map(rotPt);
+        // Face normal for shading
+        const e1 = [rpts[1][0]-rpts[0][0], rpts[1][1]-rpts[0][1], rpts[1][2]-rpts[0][2]];
+        const e2 = [rpts[2][0]-rpts[0][0], rpts[2][1]-rpts[0][1], rpts[2][2]-rpts[0][2]];
+        const n = norm(cross(e1, e2));
+        const zAvg = rpts.reduce((s, p) => s + p[2], 0) / rpts.length;
+        const lit = 0.32 + 0.68 * Math.abs(dot(n, lightDir));
+        projected.push({
+          z: zAvg,
+          pts2d: rpts.map(p => [cx + p[0] * radiusPx, cy + p[1] * radiusPx]),
+          kind: f.kind,
+          lit,
+        });
+      }
+
+      projected.sort((a, b) => a.z - b.z);
+
+      for (const pf of projected) {
+        const baseHex = pf.kind === 'core' ? ink : (pf.kind === 'face' ? colFace : colPlate);
+        const factor = pf.kind === 'core' ? (0.35 + 0.55 * pf.lit) : (0.38 + 0.60 * pf.lit);
+        ctx.fillStyle = shadeHex(baseHex, factor, bgSurf);
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = pf.kind === 'core' ? 1.15 : 0.95;
+
+        ctx.beginPath();
+        pf.pts2d.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Update HUD readouts with REAL CP-2 numbers
+      document.getElementById('v-map50').textContent = m.map50.toFixed(3);
+      document.getElementById('v-map95').textContent = `mAP@50-95: ${m.map50_95.toFixed(3)}`;
+      document.getElementById('v-modules').textContent = `${activeModules} / ${CRYSTAL_DEFS.length}`;
+      document.getElementById('v-gain').textContent = `индекс роста: ${Math.round(m.knowledge * 100)}%`;
+      document.getElementById('v-loss').textContent = m.valTotal.toFixed(3);
+      document.getElementById('v-loss-d').textContent = `box ${m.valBox.toFixed(2)} · cls ${m.valCls.toFixed(2)}`;
+      document.getElementById('v-ep').textContent = `${String(m.epoch).padStart(2,'0')} / ${m.totalEpochs}`;
+      document.getElementById('v-pr').textContent = `P ${m.precision.toFixed(3)} · R ${m.recall.toFixed(3)}`;
+      document.getElementById('phase-lbl').textContent = `Эпоха ${m.epoch}/50 · ${m.phase}`;
+
+      requestAnimationFrame(render);
+    }
+
+    slider.addEventListener('input', () => {
+      playing = false;
+      btnPlay.setAttribute('aria-pressed', 'false');
+      epochFloat = parseFloat(slider.value);
+    });
+    btnPlay.addEventListener('click', () => {
+      if (epochFloat >= 49.9) epochFloat = 1;
+      playing = !playing;
+      paused = false;
+      btnPlay.setAttribute('aria-pressed', String(playing));
+      btnPause.setAttribute('aria-pressed', 'false');
+    });
+    btnPause.addEventListener('click', () => {
+      paused = !paused;
+      btnPause.setAttribute('aria-pressed', String(paused));
+    });
+    btnTheme.addEventListener('click', () => {
+      const dark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', dark ? 'light' : 'dark');
+      btnTheme.textContent = dark ? 'Тёмная тема' : 'Светлая тема';
+    });
+
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>

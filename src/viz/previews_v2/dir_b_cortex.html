@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Вариант B — Mycelial Cortex (Лабораторная Мята) · YOLO26n-PII</title>
+  <style>
+    /* Project-derived ITM Palette B: Research Mint Enamel + Graphite + Oxide Red (palette.md B) */
+    :root, [data-theme="light"] {
+      --bg-canvas: #C6DCCD;
+      --bg-surface: #DCEBE0;
+      --ink-primary: #1E2623;
+      --ink-muted: #46544D;
+      --accent-oxide: #A83518; /* AA-safe oxide red */
+      --accent-seed: #D9532F;
+      --accent-teal: #245B57;
+      --border-strong: #63756A;
+      --divider: #9EB5A6;
+      --sel-bg: #1E2623;
+      --sel-fg: #DCEBE0;
+      --font-sans: "Segoe UI", "Inter", system-ui, sans-serif;
+      --font-mono: "Consolas", "SFMono-Regular", monospace;
+    }
+    [data-theme="dark"] {
+      --bg-canvas: #161D1A;
+      --bg-surface: #1F2925;
+      --ink-primary: #DCEBE0;
+      --ink-muted: #8FA69A;
+      --accent-oxide: #F07A5B;
+      --accent-seed: #E86846;
+      --accent-teal: #6CC2B8;
+      --border-strong: #546B60;
+      --divider: #2F3E37;
+      --sel-bg: #DCEBE0;
+      --sel-fg: #161D1A;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+    .shell {
+      max-width: 1440px;
+      height: 100vh;
+      min-height: 820px;
+      margin: 0 auto;
+      padding: 18px 32px;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 24px;
+    }
+    /* Massive sculpture frame: 78% of width, 100% height */
+    .stage-pane {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      overflow: hidden;
+    }
+    .stage-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--divider);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .stage-head strong { color: var(--ink-primary); font-family: var(--font-sans); font-size: 14px; }
+    .canvas-wrap { position: relative; overflow: hidden; min-height: 540px; }
+    #cortex { display: block; width: 100%; height: 100%; }
+    .stage-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      border-top: 1px solid var(--divider);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Compact vertical telemetry rail (zero clutter, pure typography) */
+    .rail {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
+    .rail-top { display: flex; flex-direction: column; gap: 18px; }
+    .kicker { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-oxide); }
+    h1 { font-size: 40px; font-weight: 600; line-height: 1.02; letter-spacing: -0.025em; margin-top: 4px; }
+    .desc { font-size: 13px; color: var(--ink-muted); margin-top: 8px; }
+    .rule { border: 0; border-top: 1px solid var(--divider); }
+
+    .big-stat .lbl { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); }
+    .big-stat .num { font-family: var(--font-mono); font-size: 58px; font-weight: 600; line-height: 0.96; font-variant-numeric: tabular-nums; margin-top: 4px; }
+    .big-stat .sub { font-family: var(--font-mono); font-size: 11px; color: var(--accent-oxide); margin-top: 6px; }
+
+    .ledger { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 11.5px; }
+    .ledger td { padding: 7px 0; border-bottom: 1px solid var(--divider); font-variant-numeric: tabular-nums; }
+    .ledger td:first-child { color: var(--ink-muted); }
+    .ledger td:last-child { text-align: right; color: var(--ink-primary); font-weight: 500; }
+
+    .controls { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border-strong); }
+    .ctrl-head { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    button {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+      padding: 6px 10px;
+      cursor: pointer;
+      border-radius: 0;
+    }
+    button:hover { background: var(--bg-surface); }
+    button[aria-pressed="true"] { background: var(--sel-bg); color: var(--sel-fg); border-color: var(--sel-bg); }
+    input[type="range"] { width: 100%; accent-color: var(--accent-oxide); cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="stage-pane">
+      <div class="stage-head">
+        <strong>B · Mycelial Cortex — Прорастание нейронных связей</strong>
+        <span>P3/8 · P4/16 · P5/32 → ветвление новых признаков ПДн</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="cortex" role="img"
+          aria-label="3D-крона нейронных связей, прорастающая из 3 базовых узлов YOLO26n по мере роста mAP"></canvas>
+      </div>
+      <div class="stage-foot">
+        <span id="b-phase">Эпоха 50/50 · Дообучение завершено</span>
+        <span id="b-nodes">Активных синаптических ветвей: 0</span>
+      </div>
+    </section>
+
+    <aside class="rail">
+      <div class="rail-top">
+        <div>
+          <div class="kicker">Реальные данные CP-2 · Лабораторная мята</div>
+          <h1>YOLO26n</h1>
+          <p class="desc">От 3 базовых пирамидальных ядер предобученной сети к разветвлённой 3D-кроне признаков лиц и госномеров.</p>
+        </div>
+
+        <hr class="rule" />
+
+        <div class="big-stat">
+          <div class="lbl">mAP@50 (val · real)</div>
+          <div class="num" id="b-map50">0.000</div>
+          <div class="sub" id="b-map95">mAP@50-95: 0.000 · test: 0.927</div>
+        </div>
+
+        <table class="ledger">
+          <tr><td>Эпоха</td><td id="b-ep">01 / 50</td></tr>
+          <tr><td>Val Box Loss</td><td id="b-box">0.000</td></tr>
+          <tr><td>Val Cls Loss</td><td id="b-cls">0.000</td></tr>
+          <tr><td>Precision / Recall</td><td id="b-pr">0.00 / 0.00</td></tr>
+          <tr><td>Learning Rate</td><td id="b-lr">0.0000</td></tr>
+          <tr><td>Датасет</td><td>4 065 кадров</td></tr>
+        </table>
+      </div>
+
+      <div class="controls">
+        <div class="ctrl-head">
+          <span>Эпоха 1 → 50</span>
+          <span id="b-growth">рост 0%</span>
+        </div>
+        <input id="slider" type="range" min="1" max="50" step="0.1" value="50" aria-label="Эпоха" />
+        <div class="btn-row">
+          <button type="button" id="btn-play" aria-pressed="true">Воспр.</button>
+          <button type="button" id="btn-pause" aria-pressed="false">Пауза</button>
+          <button type="button" id="btn-theme">Тёмная</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module">
+    import { loadRealTelemetry, sampleEpoch } from './real_telemetry.mjs';
+
+    const params = new URLSearchParams(location.search);
+    const epochs = await loadRealTelemetry();
+    let epochFloat = parseFloat(params.get('epoch') || '50');
+    let playing = params.get('static') !== '1';
+    let paused = false;
+
+    const root = document.documentElement;
+    if (params.get('theme') === 'dark') root.setAttribute('data-theme', 'dark');
+
+    const canvas = document.getElementById('cortex');
+    const ctx = canvas.getContext('2d');
+    const slider = document.getElementById('slider');
+    const btnPlay = document.getElementById('btn-play');
+    const btnPause = document.getElementById('btn-pause');
+    const btnTheme = document.getElementById('btn-theme');
+
+    slider.value = String(epochFloat);
+    btnPlay.setAttribute('aria-pressed', String(playing));
+
+    // Deterministic seeded PRNG for reproducible 3D neural branching tree strictly inside unit sphere R <= 0.96
+    function mulberry32(seed) {
+      return () => {
+        let t = (seed += 0x6D2B79F5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const rng = mulberry32(2626);
+    const BRANCHES = [];
+
+    // 3 Pyramid roots (P3, P4, P5) symmetrically placed near center
+    const roots = [
+      { pos: [0, -0.08, 0], dir: [0.0, -1.0, 0.0], kind: 'face' },
+      { pos: [0.07, 0.05, 0.04], dir: [0.85, 0.45, 0.25], kind: 'plate' },
+      { pos: [-0.07, 0.05, -0.04], dir: [-0.85, 0.45, -0.25], kind: 'face' },
+      { pos: [0.0, 0.04, -0.08], dir: [0.0, 0.42, -0.90], kind: 'plate' },
+      { pos: [0.0, 0.04, 0.08], dir: [0.0, 0.42, 0.90], kind: 'face' },
+    ];
+
+    function norm(v) { const l = Math.hypot(v[0],v[1],v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; }
+
+    function growTree(start, dir, depth, maxDepth, len, kind, startT) {
+      const end = [start[0] + dir[0]*len, start[1] + dir[1]*len, start[2] + dir[2]*len];
+      // Clamp strictly within unit sphere R <= 0.92 so nothing ever clips!
+      const rEnd = Math.hypot(end[0], end[1], end[2]);
+      if (rEnd > 0.92) {
+        const s = 0.92 / rEnd;
+        end[0] *= s; end[1] *= s; end[2] *= s;
+      }
+      BRANCHES.push({ start, end, depth, kind, startT, duration: 0.16 });
+      if (depth >= maxDepth) return;
+
+      const children = depth === 0 ? 3 : 2;
+      for (let c = 0; c < children; c++) {
+        const spread = 0.52 + depth * 0.14;
+        const nextDir = norm([
+          dir[0] + (rng() - 0.5) * 2 * spread,
+          dir[1] + (rng() - 0.5) * 2 * spread,
+          dir[2] + (rng() - 0.5) * 2 * spread,
+        ]);
+        const childKind = (depth === 1 && c === 1) ? (kind === 'face' ? 'plate' : 'face') : kind;
+        growTree(end, nextDir, depth + 1, maxDepth, len * 0.72, childKind, startT + 0.15 + rng() * 0.08);
+      }
+    }
+
+    roots.forEach((rt, i) => {
+      growTree(rt.pos, norm(rt.dir), 0, 4, 0.30, rt.kind, 0.01 + i * 0.025);
+    });
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    let angle = 0.4;
+    let lastTime = performance.now();
+
+    function render(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (playing && !paused) {
+        epochFloat += dt * 2.2;
+        if (epochFloat > 50) epochFloat = 50;
+        slider.value = epochFloat.toFixed(1);
+      }
+      const m = sampleEpoch(epochs, epochFloat);
+      if (!paused) angle += dt * (m.done ? 0.06 : 0.18);
+
+      const style = getComputedStyle(root);
+      const bgSurf = style.getPropertyValue('--bg-surface').trim();
+      const ink = style.getPropertyValue('--ink-primary').trim();
+      const divCol = style.getPropertyValue('--divider').trim();
+      const oxide = style.getPropertyValue('--accent-seed').trim();
+      const teal = style.getPropertyValue('--accent-teal').trim();
+
+      const W = canvas.clientWidth, H = canvas.clientHeight;
+      ctx.fillStyle = bgSurf;
+      ctx.fillRect(0, 0, W, H);
+
+      const cx = W * 0.5, cy = H * 0.5;
+      // Strict 16% breathing room around R=0.92 bounding sphere -> ZERO clipping!
+      const scale = Math.min(W, H) * 0.43;
+
+      // Subtle concentric coordinate rings (scientific botanical plate feel)
+      ctx.strokeStyle = divCol;
+      ctx.lineWidth = 1;
+      [0.32, 0.64, 0.96].forEach((r, idx) => {
+        ctx.setLineDash(idx === 2 ? [] : [2, 5]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * scale, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      const cosY = Math.cos(angle), sinY = Math.sin(angle);
+      const cosX = Math.cos(0.32), sinX = Math.sin(0.32);
+
+      function proj(p) {
+        const x1 = p[0] * cosY - p[2] * sinY;
+        const z1 = p[0] * sinY + p[2] * cosY;
+        const y2 = p[1] * cosX - z1 * sinX;
+        const z2 = p[1] * sinX + z1 * cosX;
+        return [cx + x1 * scale, cy + y2 * scale, z2];
+      }
+
+      const growth = 0.42 * m.progress + 0.58 * m.knowledge;
+      const drawList = [];
+      let activeCount = 0;
+
+      for (const b of BRANCHES) {
+        const localT = Math.max(0, Math.min(1, (growth - b.startT) / b.duration));
+        if (localT <= 0.01) continue;
+        activeCount++;
+        const eased = 1 - Math.pow(1 - localT, 2.5);
+        const curEnd = [
+          b.start[0] + (b.end[0] - b.start[0]) * eased,
+          b.start[1] + (b.end[1] - b.start[1]) * eased,
+          b.start[2] + (b.end[2] - b.start[2]) * eased,
+        ];
+        const p0 = proj(b.start);
+        const p1 = proj(curEnd);
+        drawList.push({
+          z: (p0[2] + p1[2]) * 0.5,
+          p0, p1,
+          depth: b.depth,
+          kind: b.kind,
+          eased,
+        });
+      }
+
+      drawList.sort((a, b) => a.z - b.z);
+
+      ctx.lineCap = 'round';
+      for (const item of drawList) {
+        const depthAlpha = Math.max(0.28, Math.min(1.0, (item.z + 1.1) / 1.9));
+        ctx.globalAlpha = depthAlpha;
+        ctx.strokeStyle = item.depth <= 1 ? ink : (item.kind === 'face' ? oxide : teal);
+        ctx.lineWidth = Math.max(1.0, (4.8 - item.depth * 0.9) * (0.7 + 0.3 * depthAlpha));
+        ctx.beginPath();
+        ctx.moveTo(item.p0[0], item.p0[1]);
+        ctx.lineTo(item.p1[0], item.p1[1]);
+        ctx.stroke();
+
+        // Crisp synaptic node dot at growing/terminal tips
+        if (item.depth >= 2 && item.eased > 0.7) {
+          ctx.fillStyle = item.kind === 'face' ? oxide : teal;
+          ctx.beginPath();
+          ctx.arc(item.p1[0], item.p1[1], item.depth === 4 ? 2.6 : 3.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Draw central pretrained seed core (always crisp, calm anchor)
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = bgSurf;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Update real CP-2 HUD
+      document.getElementById('b-map50').textContent = m.map50.toFixed(3);
+      document.getElementById('b-map95').textContent = `mAP@50-95: ${m.map50_95.toFixed(3)} · test: 0.927`;
+      document.getElementById('b-ep').textContent = `${String(m.epoch).padStart(2,'0')} / ${m.totalEpochs}`;
+      document.getElementById('b-box').textContent = m.valBox.toFixed(3);
+      document.getElementById('b-cls').textContent = m.valCls.toFixed(3);
+      document.getElementById('b-pr').textContent = `${m.precision.toFixed(2)} / ${m.recall.toFixed(2)}`;
+      document.getElementById('b-lr').textContent = m.lr.toFixed(5);
+      document.getElementById('b-growth').textContent = `рост ${Math.round(growth * 100)}%`;
+      document.getElementById('b-phase').textContent = `Эпоха ${m.epoch}/50 · ${m.phase}`;
+      document.getElementById('b-nodes').textContent = `Активных ветвей: ${activeCount} / ${BRANCHES.length}`;
+
+      requestAnimationFrame(render);
+    }
+
+    slider.addEventListener('input', () => {
+      playing = false;
+      btnPlay.setAttribute('aria-pressed', 'false');
+      epochFloat = parseFloat(slider.value);
+    });
+    btnPlay.addEventListener('click', () => {
+      if (epochFloat >= 49.9) epochFloat = 1;
+      playing = !playing;
+      paused = false;
+      btnPlay.setAttribute('aria-pressed', String(playing));
+      btnPause.setAttribute('aria-pressed', 'false');
+    });
+    btnPause.addEventListener('click', () => {
+      paused = !paused;
+      btnPause.setAttribute('aria-pressed', String(paused));
+    });
+    btnTheme.addEventListener('click', () => {
+      const dark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', dark ? 'light' : 'dark');
+      btnTheme.textContent = dark ? 'Тёмная' : 'Светлая';
+    });
+
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Таймлапс обучения YOLO26-PII (Этапы 1–3)</title>
+  <link rel="stylesheet" href="./studio.css">
+  <script>
+    if (new URLSearchParams(location.search).get('capture') === '1') {
+      document.documentElement.classList.add('capture');
+    }
+  </script>
+  <script type="module" src="./studio.mjs"></script>
+</head>
+<body>
+  <main>
+    <h1 class="sr-only">Таймлапс обучения детектора YOLO26-PII (Этапы 1–3)</h1>
+    <div class="stage">
+      <canvas id="scene" width="1920" height="1080" role="img"
+        aria-label="3D-схема обучения детектора лиц и номеров, графики и метрики на всех этапах обучения"></canvas>
+      <p id="loading" role="status">Загрузка телеметрии…</p>
+    </div>
+    <fieldset id="controls" disabled>
+      <legend class="sr-only">Управление таймлапсом</legend>
+      <div class="toolbar">
+        <div class="playback" role="group" aria-label="Воспроизведение">
+          <button id="first" class="step" type="button" aria-label="В начало" title="В начало">
+            <span class="icon step-start" aria-hidden="true"></span>
+          </button>
+          <button id="play" type="button">
+            <span class="icon play-icon" aria-hidden="true"></span>
+            <span id="play-label">Пуск</span>
+          </button>
+          <button id="last" class="step" type="button" aria-label="В конец" title="В конец">
+            <span class="icon step-end" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="timeline">
+          <label for="epoch">Эпоха</label>
+          <output id="epoch-label" for="epoch" aria-live="off"></output>
+          <input id="epoch" type="range" min="1" step="1" value="1">
+        </div>
+        <label for="stage-mode">Этап
+          <select id="stage-mode">
+            <option value="full" selected>Все 3 этапа</option>
+            <option value="stage1">1 · YOLO26n</option>
+            <option value="stage2">2 · Night+Blur</option>
+            <option value="stage3">3 · v2 Distill</option>
+          </select>
+        </label>
+        <label for="speed">Темп
+          <select id="speed">
+            <option value="0.55">0,55×</option>
+            <option value="1">1×</option>
+            <option value="2">2×</option>
+            <option value="5" selected>5×</option>
+          </select>
+        </label>
+        <div class="exports">
+          <a id="capture-link" href="?capture=1">Чистый кадр</a>
+          <button id="record" class="primary" type="button">Записать WebM</button>
+        </div>
+      </div>
+      <p id="record-status" role="status"></p>
+    </fieldset>
+  </main>
+</body>
+</html>

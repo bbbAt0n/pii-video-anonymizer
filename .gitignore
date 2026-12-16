@@ -1,0 +1,30 @@
+# Python & virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment & secrets
+.env
+
+# Large ML artifacts, datasets & outputs
+data/
+!data/.gitkeep
+weights/*.pt
+weights/*.onnx
+weights/*.engine
+mobileclip2_b.ts
+!weights/.gitkeep
+runs/
+snapshots/
+output/
+*.mp4
+*.avi
+*.mkv
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

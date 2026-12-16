@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Вариант C — Telemetry Console · YOLO26n-PII</title>
+  <style>
+    :root, [data-theme="dark"] {
+      --itm-color-canvas: #0F1110;
+      --itm-color-surface: #171A18;
+      --itm-color-text: #DCD6C5;
+      --itm-color-muted: #9A9B90;
+      --itm-color-accent-text: #C99A56;
+      --itm-color-emerald: #2EA87E;
+      --itm-color-border: #4D524B;
+      --itm-color-divider: #2A2E2A;
+      --itm-color-selected: #DCD6C5;
+      --itm-color-on-selected: #0F1110;
+      --font-sans: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "Consolas", "SFMono-Regular", "Liberation Mono", monospace;
+    }
+    [data-theme="light"] {
+      --itm-color-canvas: #E9E6DF;
+      --itm-color-surface: #DCD7CC;
+      --itm-color-text: #2E3432;
+      --itm-color-muted: #535950;
+      --itm-color-accent-text: #73502F;
+      --itm-color-emerald: #1F7A5B;
+      --itm-color-border: #706F65;
+      --itm-color-divider: #B7B3A8;
+      --itm-color-selected: #2E3432;
+      --itm-color-on-selected: #E9E6DF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--itm-color-canvas);
+      color: var(--itm-color-text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+    .console {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--itm-color-border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .header-left { display: flex; gap: 14px; align-items: center; }
+    .header-title { font-family: var(--font-sans); font-size: 15px; font-weight: 600; }
+    .sim-badge {
+      border: 1px solid var(--itm-color-accent-text);
+      color: var(--itm-color-accent-text);
+      padding: 2px 7px;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+    }
+    .header-right { display: flex; gap: 10px; align-items: center; color: var(--itm-color-muted); }
+
+    /* Top Signal Strip: Giant Metric + Wide Oscilloscope */
+    .signal-row {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      border: 1px solid var(--itm-color-divider);
+      background: var(--itm-color-surface);
+    }
+    .hero-metric {
+      padding: 18px 22px;
+      border-right: 1px solid var(--itm-color-divider);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .k-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--itm-color-muted);
+    }
+    .giant-num {
+      font-family: var(--font-mono);
+      font-size: 72px;
+      font-weight: 600;
+      line-height: 0.96;
+      letter-spacing: -0.03em;
+      color: var(--itm-color-emerald);
+      font-variant-numeric: tabular-nums;
+      margin: 8px 0;
+    }
+    .sub-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--itm-color-divider);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .sub-grid span.m { color: var(--itm-color-muted); display: block; font-size: 10px; }
+
+    .scope-panel {
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .scope-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--itm-color-muted);
+    }
+    .legend { display: flex; gap: 16px; }
+    .legend i { display: inline-block; width: 10px; height: 2px; vertical-align: middle; margin-right: 5px; }
+    #scope-canvas {
+      width: 100%;
+      height: 158px;
+      display: block;
+      background: var(--itm-color-canvas);
+      border: 1px solid var(--itm-color-divider);
+    }
+
+    /* Main Workspace: 2x2 Real Val Grid + Compact Convergence Orb Rail */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 390px;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .val-section {
+      border: 1px solid var(--itm-color-divider);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .section-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--itm-color-muted);
+    }
+    .val-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .val-cell {
+      position: relative;
+      border: 1px solid var(--itm-color-divider);
+      background: #0a0b0a;
+      overflow: hidden;
+    }
+    .val-cell canvas {
+      display: block;
+      width: 100%;
+      height: 196px;
+      object-fit: cover;
+    }
+    .val-meta {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      background: var(--itm-color-surface);
+      border-top: 1px solid var(--itm-color-divider);
+      color: var(--itm-color-muted);
+    }
+
+    .rail {
+      border: 1px solid var(--itm-color-divider);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--itm-color-surface);
+    }
+    .orb-box {
+      width: 100%;
+      border: 1px solid var(--itm-color-divider);
+      background: #151714;
+    }
+    #orb-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .rail-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .rail-table td {
+      padding: 5px 0;
+      border-bottom: 1px solid var(--itm-color-divider);
+    }
+    .rail-table td:last-child { text-align: right; color: var(--itm-color-text); }
+    .rail-table td:first-child { color: var(--itm-color-muted); }
+
+    .ctrl-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 4px;
+    }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    button {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--itm-color-text);
+      border: 1px solid var(--itm-color-border);
+      padding: 5px 10px;
+      cursor: pointer;
+      border-radius: 0;
+    }
+    button:hover { background: var(--itm-color-canvas); }
+    button.active, button[aria-pressed="true"] {
+      background: var(--itm-color-selected);
+      color: var(--itm-color-on-selected);
+      border-color: var(--itm-color-selected);
+    }
+    input[type="range"] { width: 100%; accent-color: var(--itm-color-emerald); cursor: pointer; }
+    @media (max-width: 1100px) {
+      .signal-row, .workspace { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="console">
+    <header class="header">
+      <div class="header-left">
+        <span class="header-title">TELEMETRY CONSOLE · YOLO26n-PII vs YOLOv8n-PII</span>
+        <span class="sim-badge">СИМУЛЯЦИЯ · ПРЕВЬЮ C</span>
+      </div>
+      <div class="header-right">
+        <span id="c-gpu">RTX 4070 · 62°C · 152 W · 4.6/12 GB</span>
+        <button type="button" id="btn-theme">Светлая тема</button>
+      </div>
+    </header>
+
+    <section class="signal-row">
+      <div class="hero-metric">
+        <div class="k-label">mAP@50 · YOLO26n-PII (sim)</div>
+        <div class="giant-num" id="c-map50">0.842</div>
+        <div class="sub-grid">
+          <div><span class="m">TOTAL LOSS</span><strong id="c-loss">1.142</strong></div>
+          <div><span class="m">EPOCH / BATCH</span><strong id="c-ep">28 / 50</strong></div>
+          <div><span class="m">FACE mAP@50</span><strong id="c-face">0.824</strong></div>
+          <div><span class="m">PLATE mAP@50</span><strong id="c-plate">0.861</strong></div>
+        </div>
+      </div>
+
+      <div class="scope-panel">
+        <div class="scope-head">
+          <span>ОСЦИЛЛОГРАФ СХОДИМОСТИ (ПО БАТЧАМ И ЭПОХАМ)</span>
+          <div class="legend">
+            <span><i style="background:#2EA87E"></i>YOLO26n mAP@50</span>
+            <span><i style="background:#C99A56"></i>Total Loss</span>
+            <span><i style="background:#7C8074"></i>YOLOv8n baseline</span>
+          </div>
+        </div>
+        <canvas id="scope-canvas" width="980" height="158"></canvas>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="val-section">
+        <div class="section-bar">
+          <span>КОНТРОЛЬНЫЕ КАДРЫ ИЗ РЕАЛЬНОГО ДАТАСЕТА (data/pii_dataset/images/val)</span>
+          <span id="c-val-note">Прогрессивная симуляция боксов по эпохе 28</span>
+        </div>
+        <div class="val-grid" id="val-grid"></div>
+      </div>
+
+      <aside class="rail">
+        <div class="section-bar">
+          <span>ИНДИКАТОР СХОДИМОСТИ · AMBER GLOW</span>
+          <span id="c-chaos">шум 12.8%</span>
+        </div>
+        <div class="orb-box">
+          <canvas id="orb-canvas" role="img" aria-label="Компактный индикатор сходимости Neural Weave в режиме Amber Glow"></canvas>
+        </div>
+
+        <table class="rail-table">
+          <tr><td>Датасет</td><td>pii_dataset (4 065)</td></tr>
+          <tr><td>Сплит train / val / test</td><td>3 049 / 610 / 406</td></tr>
+          <tr><td>Learning Rate</td><td id="c-lr">0.0044</td></tr>
+          <tr><td>mAP@50-95 (sim)</td><td id="c-map95">0.562</td></tr>
+          <tr><td>Фаза</td><td id="c-phase">рост mAP@50</td></tr>
+        </table>
+
+        <div class="ctrl-strip">
+          <input id="epoch-slider" type="range" min="1" max="50" step="0.1" value="28" aria-label="Эпоха обучения" />
+          <div class="btn-row">
+            <button type="button" id="btn-auto" aria-pressed="true">Авто: ВКЛ</button>
+            <button type="button" id="btn-pause" aria-pressed="false">Пауза</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <script type="module">
+    import { mountEngine } from './engine/mount.mjs';
+    import { simulateMetrics, createNeuralWeaveSource } from './sculpture_sim.mjs';
+
+    const params = new URLSearchParams(location.search);
+    let epochFloat = parseFloat(params.get('epoch') || '28');
+    let autoplay = params.get('static') !== '1';
+    let paused = false;
+
+    const root = document.documentElement;
+    const slider = document.getElementById('epoch-slider');
+    const btnAuto = document.getElementById('btn-auto');
+    const btnPause = document.getElementById('btn-pause');
+    const btnTheme = document.getElementById('btn-theme');
+    const scopeCanvas = document.getElementById('scope-canvas');
+    const scopeCtx = scopeCanvas.getContext('2d');
+    const valGrid = document.getElementById('val-grid');
+
+    slider.value = String(epochFloat);
+    btnAuto.setAttribute('aria-pressed', String(autoplay));
+    btnAuto.textContent = autoplay ? 'Авто: ВКЛ' : 'Авто: ВЫКЛ';
+
+    // Load 4 real validation samples from pii_dataset
+    const samples = await fetch('./assets/val_samples.json').then(r => r.json());
+    const cellState = [];
+    for (const s of samples) {
+      const cell = document.createElement('div');
+      cell.className = 'val-cell';
+      const cv = document.createElement('canvas');
+      cv.width = 480;
+      cv.height = 240;
+      const meta = document.createElement('div');
+      meta.className = 'val-meta';
+      meta.innerHTML = `<span>${s.source_name}</span><span>${s.boxes.length} obj · ${s.tag}</span>`;
+      cell.appendChild(cv);
+      cell.appendChild(meta);
+      valGrid.appendChild(cell);
+
+      const img = new Image();
+      img.src = s.file;
+      await img.decode();
+      cellState.push({ cv, ctx: cv.getContext('2d'), img, boxes: s.boxes });
+    }
+
+    function drawValFrames(m) {
+      const { chaos, order } = m;
+      for (const item of cellState) {
+        const { cv, ctx, img, boxes } = item;
+        ctx.fillStyle = '#0a0b0a';
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        const scale = Math.min(cv.width / img.naturalWidth, cv.height / img.naturalHeight);
+        const dw = img.naturalWidth * scale;
+        const dh = img.naturalHeight * scale;
+        const ox = (cv.width - dw) / 2;
+        const oy = (cv.height - dh) / 2;
+        ctx.drawImage(img, ox, oy, dw, dh);
+
+        // Simulate how boxes tighten from noisy early epoch to crisp final epoch
+        boxes.forEach((b, idx) => {
+          const jitter = chaos * 14;
+          const jx = Math.sin(m.epoch * 3.1 + idx * 1.7) * jitter;
+          const jy = Math.cos(m.epoch * 2.7 + idx * 2.3) * jitter;
+          const x = ox + (b.xc - b.w / 2) * dw + jx;
+          const y = oy + (b.yc - b.h / 2) * dh + jy;
+          const w = b.w * dw * (1 + chaos * 0.14);
+          const h = b.h * dh * (1 + chaos * 0.14);
+          const conf = Math.min(0.97, 0.28 + order * 0.67 - idx * 0.02);
+          const color = b.cls === 0 ? '#2EA87E' : '#C99A56';
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y, w, h);
+          ctx.fillStyle = color;
+          const label = `${b.cls === 0 ? 'face' : 'plate'} ${conf.toFixed(2)}`;
+          ctx.font = '11px Consolas, monospace';
+          const tw = ctx.measureText(label).width + 6;
+          ctx.fillRect(x, Math.max(0, y - 15), tw, 15);
+          ctx.fillStyle = '#0F1110';
+          ctx.fillText(label, x + 3, Math.max(11, y - 4));
+        });
+      }
+    }
+
+    function drawScope(m) {
+      const style = getComputedStyle(root);
+      const bg = style.getPropertyValue('--itm-color-canvas').trim();
+      const grid = style.getPropertyValue('--itm-color-divider').trim();
+      const emerald = style.getPropertyValue('--itm-color-emerald').trim();
+      const amber = style.getPropertyValue('--itm-color-accent-text').trim();
+      const muted = style.getPropertyValue('--itm-color-muted').trim();
+
+      const W = scopeCanvas.width, H = scopeCanvas.height;
+      scopeCtx.fillStyle = bg;
+      scopeCtx.fillRect(0, 0, W, H);
+
+      // Subtle grid lines
+      scopeCtx.strokeStyle = grid;
+      scopeCtx.lineWidth = 1;
+      for (let i = 1; i < 4; i++) {
+        const y = (H / 4) * i;
+        scopeCtx.beginPath(); scopeCtx.moveTo(0, y); scopeCtx.lineTo(W, y); scopeCtx.stroke();
+      }
+      for (let i = 1; i < 10; i++) {
+        const x = (W / 10) * i;
+        scopeCtx.beginPath(); scopeCtx.moveTo(x, 0); scopeCtx.lineTo(x, H); scopeCtx.stroke();
+      }
+
+      const maxSteps = Math.max(2, Math.floor(m.epochFloat * 4));
+      function trace(color, dash, fn) {
+        scopeCtx.strokeStyle = color;
+        scopeCtx.lineWidth = 2;
+        scopeCtx.setLineDash(dash);
+        scopeCtx.beginPath();
+        for (let k = 0; k <= maxSteps; k++) {
+          const ep = 1 + (k / 4);
+          if (ep > m.epochFloat) break;
+          const sm = simulateMetrics(ep);
+          const x = ((ep - 1) / 49) * (W - 12) + 6;
+          const y = H - 10 - fn(sm) * (H - 20);
+          if (k === 0) scopeCtx.moveTo(x, y);
+          else scopeCtx.lineTo(x, y);
+        }
+        scopeCtx.stroke();
+        scopeCtx.setLineDash([]);
+      }
+
+      // Baseline YOLOv8n (slightly lower mAP for visual comparison)
+      trace(muted, [4, 4], sm => Math.max(0.05, sm.map50 - 0.032));
+      // Total Loss (normalized 0..4.3)
+      trace(amber, [], sm => Math.min(1, sm.totalLoss / 4.3));
+      // YOLO26n mAP@50
+      trace(emerald, [], sm => sm.map50);
+    }
+
+    function updateAll(m) {
+      document.getElementById('c-map50').textContent = m.map50.toFixed(3);
+      document.getElementById('c-loss').textContent = m.totalLoss.toFixed(3);
+      document.getElementById('c-ep').textContent = `${String(m.epoch).padStart(2, '0')} / 50`;
+      document.getElementById('c-face').textContent = m.faceMap50.toFixed(3);
+      document.getElementById('c-plate').textContent = m.plateMap50.toFixed(3);
+      document.getElementById('c-lr').textContent = m.lr.toFixed(4);
+      document.getElementById('c-map95').textContent = m.map5095.toFixed(3);
+      document.getElementById('c-chaos').textContent = `шум ${(m.chaos * 100).toFixed(1)}%`;
+      document.getElementById('c-phase').textContent = m.done ? 'завершено' : `ep ${m.epoch} · batch ${m.batch}`;
+      document.getElementById('c-gpu').textContent = `RTX 4070 · ${m.gpuTemp}°C · ${m.gpuWatts} W · ${m.vramGb.toFixed(1)}/12 GB`;
+      document.getElementById('c-val-note').textContent = `Прогрессивная симуляция боксов · эпоха ${m.epoch}/50`;
+      drawScope(m);
+      drawValFrames(m);
+    }
+
+    const drawSource = createNeuralWeaveSource();
+    let metrics = simulateMetrics(epochFloat);
+    let lastTick = performance.now();
+
+    const engine = await mountEngine({
+      canvas: document.getElementById('orb-canvas'),
+      mode: 'amber',
+      theme: root,
+      source: (ctxInfo) => {
+        const now = performance.now();
+        const dt = Math.min(0.1, (now - lastTick) / 1000);
+        lastTick = now;
+        if (autoplay && !paused) {
+          epochFloat += dt * 1.4;
+          if (epochFloat > 50) epochFloat = 1;
+          slider.value = epochFloat.toFixed(1);
+        }
+        metrics = simulateMetrics(epochFloat);
+        updateAll(metrics);
+        return drawSource(ctxInfo, metrics);
+      },
+    });
+
+    slider.addEventListener('input', () => {
+      autoplay = false;
+      btnAuto.setAttribute('aria-pressed', 'false');
+      btnAuto.textContent = 'Авто: ВЫКЛ';
+      epochFloat = parseFloat(slider.value);
+      metrics = simulateMetrics(epochFloat);
+      updateAll(metrics);
+      engine.redraw();
+    });
+
+    btnAuto.addEventListener('click', () => {
+      autoplay = !autoplay;
+      btnAuto.setAttribute('aria-pressed', String(autoplay));
+      btnAuto.textContent = autoplay ? 'Авто: ВКЛ' : 'Авто: ВЫКЛ';
+      lastTick = performance.now();
+    });
+
+    btnPause.addEventListener('click', () => {
+      paused = !paused;
+      btnPause.setAttribute('aria-pressed', String(paused));
+      btnPause.textContent = paused ? 'Продолжить' : 'Пауза';
+      engine.pause(paused);
+    });
+
+    btnTheme.addEventListener('click', () => {
+      const dark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', dark ? 'light' : 'dark');
+      btnTheme.textContent = dark ? 'Тёмная тема' : 'Светлая тема';
+      drawScope(metrics);
+    });
+
+    updateAll(metrics);
+    if (params.get('static') === '1') {
+      engine.seek(3.2, true);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# === Core ML & Computer Vision ===
+# PyTorch CUDA 12.8 устанавливается отдельно из https://download.pytorch.org/whl/cu128:
+#   torch==2.8.0+cu128
+#   torchvision==0.23.0+cu128
+ultralytics==8.4.191
+opencv-python==5.0.0.93
+clip @ git+https://github.com/ultralytics/CLIP.git@7ffa84b3bfa40c42ecc1c77147a855e69cb2dd40
+lap>=0.5.12
+onnx>=1.17.0
+onnxruntime>=1.20.0
+
+# === API, Async Client & Config ===
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.20
+yt-dlp>=2026.1.0
+httpx==0.28.1
+pydantic>=2.10.0
+pydantic-settings>=2.7.0
+python-dotenv>=1.0.1
+
+# === Analytics, Plots & Documentation ===
+matplotlib==3.11.2
+seaborn>=0.13.2
+pandas>=2.2.0
+pyarrow>=20.0.0
+python-docx>=1.1.2
+tqdm==4.70.1
+pyyaml==6.0.3
+pillow==13.0.0
+
+# === Testing ===
+pytest>=8.3.0
